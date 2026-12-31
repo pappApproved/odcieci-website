@@ -100,6 +100,11 @@ export const RUCHY = {
   zlozonosc: (g, n) => ({ ...g, zloz: n }),
   rodzaj: (g, wiele) => g.wiele === wiele ? undefined : { ...g, ...czysty, wiele },
   wlasna: (g, k, o) => ({ ...g, wlasna: { ...g.wlasna, [k]: zakres((g.wlasna?.[k] || 0) + o, 0, MAX_KART) } }),
+  // ręczna poprawka licznika; „przed” też się zmienia, żeby ponowienie za karmę jej nie cofnęło
+  licz: (g, k, o) => {
+    const max = Math.max(g[k], k === "s" ? g.cel : 3);
+    return { ...g, [k]: zakres(g[k] + o, 0, max), przed: g.przed && { ...g.przed, [k]: zakres(g.przed[k] + o, 0, max) } };
+  },
   cel: (g, o) => ({ ...g, cel: zakres(g.cel + o, 2, 12) }),
   porazki: (g, o) => o > 0 || opis(g).mniejPorazek ? { ...g, mf: g.mf + o } : undefined,
   sukcesy: (g, o) => o > 0 || opis(g).mniejSukcesow ? { ...g, ms: g.ms + o } : undefined,
