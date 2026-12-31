@@ -42,7 +42,11 @@ let gra = null, karta = null, kopia = null, online = false, ostatni = null, edyc
 const wszystkie = () => sceny.flatMap((p) => Object.values(p.sceny || {}));
 // Popcok ogląda dowolną scenę, a Fobis zawsze pierwszą nieskończoną, czyli gra.scena.
 const pierwsza = () => { const l = wszystkie(); return dlaFobisa(l.find((s) => !skonczona(gra, karta, s)) || l.at(-1)); };
-const widok = () => gra?.scena && (ja === "Popcok" && wszystkie().find((s) => s.id === moja) || gra.scena);
+// Podczas testu Popcok nadal widzi nad nim swoją scenę, chyba że to długa scena z wyborem.
+const widok = () => {
+  const s = ja === "Popcok" && wszystkie().find((x) => x.id === moja);
+  return gra?.scena ? s || gra.scena : s && s.typ !== "wybor" ? s : null;
+};
 const nastepna = () => { const l = wszystkie(), i = l.findIndex((s) => s.id === moja); return i >= 0 && skonczona(gra, karta, l[i]) ? l[i + 1] : undefined; };
 
 addEventListener("hashchange", () => location.reload());
@@ -133,7 +137,8 @@ function start() {
     const b = e.target.closest("[data-r]");
     if (!b) return;
     const { r, k, o, v } = b.dataset;
-    ruch(r, ...(k ? [k] : []), ...(o ? [+o] : []), ...(v ? [JSON.parse(v)] : []));
+    ruch(r, ...(k ? [k] : []), ...(o ? [+o] : []), ...(v ? [JSON.parse(v)] : []))
+      .then(() => { if (r === "zeSceny") { rysuj(); $("testT").scrollIntoView({ block: "center" }); } });
   });
   document.addEventListener("change", (e) => {
     const { u } = e.target.dataset;
@@ -341,7 +346,7 @@ function rysuj() {
   if (gotowe) info(online ? "" : "Brak połączenia. Czekam na powrót internetu…");
   if (!gotowe) return;
   const g = gra, o = opis(g), sc = widok();
-  $("test").hidden = !!sc && sc.typ !== "test"; $("scena").hidden = !g.scena;
+  $("test").hidden = !!g.scena && sc.typ !== "test"; $("scena").hidden = !sc;
   rysujScene();
   $("testT").textContent = g.nazwa || "Test";
   $("pTest").ariaPressed = String(!g.scena);
