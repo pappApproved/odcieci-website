@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, get, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
@@ -30,8 +30,10 @@ const info = (t) => { $("info").textContent = t; $("info").hidden = !t; };
 // Klucz stołu jest tylko w linku po znaku #, nigdy w plikach strony.
 const zLinku = location.hash.slice(1);
 const klucz = /^[A-Za-z0-9_-]{20,}$/.test(zLinku) ? zLinku : pamiec.get("odcieci-stol");
-let ja = pamiec.get("odcieci-kto");
-if (ja === "Mike") pamiec.set("odcieci-kto", ja = "Popcok"); // dawna nazwa zapamiętana w przeglądarce
+// Wybór osoby pamięta tylko otwarta karta przeglądarki. Każde nowe wejście pyta od nowa.
+const sesja = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* tryb prywatny */ } } };
+let ja = sesja.get("odcieci-kto") === "Fobis" ? "Fobis" : null;
+let sprawdzam = false;
 let gra = null, karta = null, kopia = null, online = false, ostatni = null, edycja = null;
 
 addEventListener("hashchange", () => location.reload());
@@ -65,7 +67,33 @@ function start() {
   }
   onValue(ref(db, ".info/connected"), (s) => { online = s.val() === true; zglos(); rysuj(); for (const n of notatniki) n.zapisz(); });
 
-  $("kto").addEventListener("submit", (e) => { e.preventDefault(); ja = e.submitter.value; pamiec.set("odcieci-kto", ja); zglos(); rysuj(); });
+  // Hasła nie ma w plikach strony. Reguły bazy pozwalają czytać popcok/<klucz>/<hasło> tylko przy dobrym haśle.
+  const dobreHaslo = async (h) => {
+    if (!h || /[.#$[\]/\x00-\x1f\x7f]/.test(h)) return false;
+    try { await get(ref(db, `popcok/${klucz}/${h}`)); return true; }
+    catch (e) { if (/permission/i.test(e.code + e.message)) return false; throw e; }
+  };
+  const wejdz = (k, h = "") => { ja = k; sesja.set("odcieci-kto", k); sesja.set("odcieci-haslo", h); $("haslo").value = ""; zglos(); rysuj(); };
+  const logowanie = (tak) => { $("wybor").hidden = tak; $("logowanie").hidden = !tak; $("haslo").value = $("hasloT").textContent = ""; if (tak) $("haslo").focus(); };
+  $("wybor").onclick = (e) => { const k = e.target.value; if (k === "Fobis") wejdz(k); else if (k === "Popcok") logowanie(true); };
+  $("wroc").onclick = () => logowanie(false);
+  $("kto").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("logowanie").hidden || $("wejdz").disabled) return;
+    const h = $("haslo").value;
+    $("wejdz").disabled = true; $("hasloT").textContent = "";
+    try {
+      const ok = await dobreHaslo(h);
+      if (ja || $("logowanie").hidden) return;
+      if (ok) wejdz("Popcok", h); else { $("hasloT").textContent = "Złe hasło."; $("haslo").select(); }
+    } catch { $("hasloT").textContent = "Brak połączenia. Spróbuj jeszcze raz."; }
+    finally { $("wejdz").disabled = false; }
+  });
+  if (sesja.get("odcieci-kto") === "Popcok") {
+    const h = sesja.get("odcieci-haslo");
+    sprawdzam = true;
+    dobreHaslo(h).catch(() => false).then((ok) => { sprawdzam = false; if (ok) wejdz("Popcok", h); else rysuj(); });
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-r]");
     if (!b) return;
@@ -181,7 +209,8 @@ function budujPrzyciski() {
 
 function rysuj() {
   const gotowe = gra && karta;
-  $("kto").hidden = !!ja || !gotowe;
+  document.body.classList.toggle("gosc", !ja);
+  $("kto").hidden = !!ja || !gotowe || sprawdzam;
   $("gra").hidden = !ja || !gotowe;
   if (gotowe) info(online ? "" : "Brak połączenia. Czekam na powrót internetu…");
   if (!gotowe) return;
