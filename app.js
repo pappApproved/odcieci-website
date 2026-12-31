@@ -157,7 +157,7 @@ function rysuj() {
   $("kNazwa").textContent = e ? e.nazwa : "Czeka na kartę";
   $("kOpis").textContent = e ? e.opis : "Tu pojawi się wynik";
   const k = $("karta");
-  k.className = e ? (sukces(g.karta) ? "tak" : "nie") : "";
+  k.className = e ? (sukces(g.karta) ? "tak" : "nie") + ({ ws: " wyj", wp: " wyj", ks: " posr", pk: " posr" }[g.karta] || "") : "";
   if (e && ostatni !== null && g.nr !== ostatni) { void k.offsetWidth; k.classList.add("nowa"); }
   ostatni = g.nr;
 
