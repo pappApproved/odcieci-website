@@ -202,13 +202,23 @@ export function dodajDoKarty(karta, { um = [], zd = [], ce = [], historia = [], 
   return { karta: { ...k, historia: h }, zapis };
 }
 
-export function potwierdzWybor(karta, scena, idOpcji, dobrane = []) {
-  const o = scena.opcje?.find((x) => x.id === idOpcji), z = o?.dobierz;
+export function potwierdzWybor(karta, scena, idOpcji) {
+  const o = scena.opcje?.find((x) => x.id === idOpcji);
   if (!o || karta.wybory?.[scena.id]) return undefined;
-  const wziete = z ? z.z.filter((n) => dobrane.includes(n)) : [];
-  if (z && wziete.length !== z.ile) return undefined;
-  const w = dodajDoKarty(karta, { ...o, um: [...(o.um || []), ...wziete], historia: [scena.historia, o.historia].filter(Boolean), przed: scena.przed });
-  return { ...w.karta, wybory: { ...karta.wybory, [scena.id]: { opcja: o.id, dobrane: wziete, ...w.zapis } } };
+  const w = dodajDoKarty(karta, { ...o, historia: [scena.historia, o.historia].filter(Boolean), przed: scena.przed });
+  return { ...w.karta, wybory: { ...karta.wybory, [scena.id]: { opcja: o.id, ...w.zapis } } };
+}
+
+// Niektóre opcje po potwierdzeniu dają jeszcze wybór umiejętności. Zwraca { ile, z }, dopóki nie zostały wybrane.
+export function doDobrania(karta, scena) {
+  const w = karta.wybory?.[scena.id];
+  return w && !w.dobrane?.length ? scena.opcje?.find((x) => x.id === w.opcja)?.dobierz : undefined;
+}
+export function dobierzUmiejetnosci(karta, scena, dobrane) {
+  const z = doDobrania(karta, scena), wziete = z ? z.z.filter((n) => dobrane.includes(n)) : [];
+  if (!z || wziete.length !== z.ile) return undefined;
+  const w = karta.wybory[scena.id], d = dodajDoKarty(karta, { um: wziete });
+  return { ...d.karta, wybory: { ...karta.wybory, [scena.id]: { ...w, dobrane: wziete, um: [...(w.um || []), ...d.zapis.um], nazwy: [...(w.nazwy || []), ...d.zapis.nazwy] } } };
 }
 
 export function cofnijWybor(karta, idSceny) {
@@ -230,7 +240,12 @@ export function cofnijWybor(karta, idSceny) {
 // Ktoś potwierdził albo cofnął wybór, gdy karta jest właśnie edytowana: ta sama zmiana trafia do edytowanej wersji.
 export function wyrownajWybory(edytowana, karta) {
   let k = edytowana;
-  for (const id of Object.keys(k.wybory || {})) if (!karta.wybory?.[id]) k = cofnijWybor(k, id);
+  for (const id of Object.keys(k.wybory || {})) {
+    const stary = k.wybory[id], nowy = karta.wybory?.[id];
+    if (!nowy || nowy.opcja !== stary.opcja || (stary.um || []).some((n) => !nowy.um?.includes(n))) { k = cofnijWybor(k, id); continue; }
+    const doszly = (nowy.um || []).filter((n) => !stary.um?.includes(n)); // umiejętności dobrane po potwierdzeniu
+    if (doszly.length) k = { ...dodajDoKarty(k, { um: doszly }).karta, wybory: { ...k.wybory, [id]: nowy } };
+  }
   for (const [id, w] of Object.entries(karta.wybory || {})) if (!k.wybory?.[id]) k = { ...dodajDoKarty(k, w).karta, wybory: { ...k.wybory, [id]: w } };
   return k;
 }

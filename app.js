@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, get, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz, potwierdzWybor, cofnijWybor, wyrownajWybory } from "./gra.js";
+import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz, potwierdzWybor, doDobrania, dobierzUmiejetnosci, cofnijWybor, wyrownajWybory } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
 const config = {
@@ -138,7 +138,10 @@ function start() {
     zaznaczone = { ...zaznaczone, dobrane: e.target.checked ? [...d, n] : d.filter((x) => x !== n) };
     rysujScene();
   };
-  $("potwierdz").onclick = () => { const s = gra.scena, z = zaznaczone; $("potwierdz").disabled = true; zmienKarte((k) => potwierdzWybor(k, s, z.opcja, z.dobrane)); };
+  $("potwierdz").onclick = () => { const s = gra.scena, z = zaznaczone; $("potwierdz").disabled = true;
+    if (doDobrania(karta, s)) zmienKarte((k) => dobierzUmiejetnosci(k, s, z.dobrane));
+    else { zaznaczone = { ...z, dobrane: [] }; zmienKarte((k) => potwierdzWybor(k, s, z.opcja)); }
+  };
   $("cofnij").onclick = () => { const id = gra.scena.id; zmienKarte((k) => cofnijWybor(k, id)); };
   $("nazwa").onchange = () => ruch("nazwa", $("nazwa").value).then(rysuj);
   $("nazwa").onkeydown = (e) => { if (e.key === "Enter") $("nazwa").blur(); };
@@ -272,7 +275,7 @@ function rysujScene() {
   const w = karta.wybory?.[s.id], stan = JSON.stringify([s, w, zaznaczone, online, ja]);
   if (stan === ostatniaScena) return; // bez zmian: nie ruszamy przycisków, żeby nie gubić miejsca na klawiaturze
   ostatniaScena = stan;
-  const wybrana = w ? w.opcja : zaznaczone.opcja, dobrane = w ? w.dobrane || [] : zaznaczone.dobrane;
+  const wybrana = w ? w.opcja : zaznaczone.opcja, d = doDobrania(karta, s), dobrane = d ? zaznaczone.dobrane.filter((n) => d.z.includes(n)) : [];
   $("scenaTyp").textContent = TYPY[s.typ] || TYPY.opisowa;
   $("scenaT").textContent = s.tytul; $("scenaO").textContent = s.opis || ""; $("scenaP").textContent = s.pytanie || "";
   const opcje = s.typ === "wybor" ? s.opcje || [] : [], aktywne = document.activeElement, fokus = $("opcje").contains(aktywne) && (aktywne.value || aktywne.dataset.o);
@@ -280,10 +283,10 @@ function rysujScene() {
   const dodano = (w) => el("div", { className: "dodano" }, el("b", { textContent: "Dodano na kartę postaci" }),
     ...[["Umiejętności", w.nazwy || w.um], ["Zdolności", w.zd], ["Cechy", w.ce], ["Historia", w.historia && ["nowy akapit"]]].filter(([, l]) => l?.length).map(([t, l]) => el("span", { textContent: `${t}: ${l.join(", ").toLowerCase()}` })));
   const kafel = (o) => {
-    const on = o.id === wybrana, d = o.dobierz;
+    const on = o.id === wybrana;
     const b = el("button", { type: "button", disabled: !!w || !online, ariaPressed: String(on) }, el("b", { textContent: o.tytul }), el("span", { textContent: o.opis }));
     b.dataset.o = o.id;
-    return el("div", { className: "opcja" + (on ? " on" : w ? " szara" : "") }, b, ...(w && on ? [dodano(w)] : d && on ? [el("fieldset", { className: "dobierz" }, el("legend", { textContent: `Wybierz ${d.ile} umiejętności` }),
+    return el("div", { className: "opcja" + (on ? " on" : w ? " szara" : "") }, b, ...(w && on ? [dodano(w)] : []), ...(d && on ? [el("fieldset", { className: "dobierz" }, el("legend", { textContent: `Wybierz ${d.ile} umiejętności` }),
       ...d.z.map((n) => el("label", { className: "ptak" }, el("input", { type: "checkbox", value: n, checked: dobrane.includes(n), disabled: !online || (!dobrane.includes(n) && dobrane.length >= d.ile) }), n)))] : []));
   };
   const grupy = [...new Set(opcje.map((o) => o.grupa || ""))];
@@ -291,7 +294,8 @@ function rysujScene() {
   if (fokus) [...$("opcje").querySelectorAll("button,input")].find((x) => (x.value || x.dataset.o) === fokus)?.focus();
   const o = opcje.find((x) => x.id === wybrana);
   $("wyborBox").hidden = !opcje.length;
-  $("potwierdz").hidden = !!w; $("potwierdz").disabled = !online || !o || (!!o.dobierz && dobrane.length !== o.dobierz.ile);
+  $("potwierdz").hidden = !!w && !d; $("potwierdz").disabled = !online || !o || (!!d && dobrane.length !== d.ile);
+  $("potwierdz").textContent = d ? "Potwierdź umiejętności" : "Potwierdź wybór";
   $("cofnij").hidden = !w; $("cofnij").disabled = !online;
   $("wyborT").textContent = w ? `Wybrano: ${o ? o.tytul : w.opcja}.` : "";
 }
