@@ -21,6 +21,7 @@ button:disabled{opacity:.45;cursor:default}
 .tytul{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
 .grupy{display:flex;flex-wrap:wrap;gap:16px 28px}.et{display:block;font-size:15px;margin-bottom:6px}
 .rzad{display:flex;flex-wrap:wrap;gap:6px}.akcje{gap:10px}
+.pary{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:6px;justify-content:start}
 .kw{width:44px;padding:0;font-size:22px;flex:none}
 #wlasnaLista{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 28px}
 #wlasnaLista div{display:flex;align-items:center;gap:8px}#wlasnaLista span{flex:1}#wlasnaLista b{width:28px;text-align:center}
@@ -60,4 +61,4 @@ textarea{min-height:140px;display:block}label{display:block;font-weight:600}
 .poz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
 .zapisz{background:var(--oliwka);color:var(--krem)}
 @media(prefers-reduced-motion:reduce){#karta.nowa{animation:none}#ps{transition:none}}
-@media(max-width:420px){header,main,aside{padding-left:16px;padding-right:16px}}
+@media(max-width:420px){.pary button{padding:8px}header,main,aside{padding-left:16px;padding-right:16px}}
