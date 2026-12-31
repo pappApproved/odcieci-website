@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, push, onDisconnect } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, WLASNY, RUCHY, uzupelnij, opis, sukces, odmiana } from "./gra.js";
+import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, sukces, odmiana } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
 const config = {
@@ -78,6 +78,7 @@ function start() {
 
 function budujPrzyciski() {
   const b = (t, r, v) => { const x = el("button", { type: "button", textContent: t }); x.dataset.r = r; x.dataset.v = v; return x; };
+  $("tryb").append(b("Standardowy", "tryb", false), b("Niestandardowy", "tryb", true));
   $("trud").append(...TRUDNOSC.map((t, i) => b(t, "trudnosc", i)));
   $("zloz").append(...ZLOZONOSC.map((t, i) => b(t, "zlozonosc", i)));
   $("rodzaj").append(b("Jedna karta", "rodzaj", false), b("Wieloetapowy", "rodzaj", true));
@@ -95,14 +96,14 @@ function rysuj() {
   if (!gotowe) return;
   const g = gra, o = opis(g);
   const wybor = (id, w) => { for (const b of $(id).children) b.ariaPressed = String(JSON.parse(b.dataset.v) === w); };
-  wybor("trud", g.trud); wybor("zloz", g.zloz); wybor("rodzaj", g.wiele);
-  $("zlozBox").hidden = g.trud === WLASNY;
-  $("wlasna").hidden = g.trud !== WLASNY;
+  wybor("tryb", g.wlasny); wybor("trud", g.trud); wybor("zloz", g.zloz); wybor("rodzaj", g.wiele);
+  for (const x of document.querySelectorAll(".std")) x.hidden = g.wlasny;
+  $("wlasna").hidden = !g.wlasny;
   for (const k of RODZAJE) $("w-" + k).textContent = g.wlasna?.[k] || 0;
 
-  $("talia").textContent = o.razem ? `Talia: ${o.razem} ${odmiana(o.razem, "karta", "karty", "kart")}, szansa na sukces ${o.szansa}%` : "Talia jest pusta. Dodaj karty.";
-  $("ps").textContent = o.sukcesy ? `${o.sukcesy} ${odmiana(o.sukcesy, "sukces", "sukcesy", "sukcesów")}` : "";
-  $("pp").textContent = o.porazki ? `${o.porazki} ${odmiana(o.porazki, "porażka", "porażki", "porażek")}` : "";
+  $("talia").textContent = o.razem ? `Talia: ${o.razem} ${odmiana(o.razem, "karta", "karty", "kart")}, szansa na Sukces ${o.szansa}%` : "Talia jest pusta. Dodaj karty.";
+  $("ps").textContent = o.sukcesy ? `${o.sukcesy} ${odmiana(o.sukcesy, "Sukces", "Sukcesy", "Sukcesów")}` : "";
+  $("pp").textContent = o.porazki ? `${o.porazki} ${odmiana(o.porazki, "Porażka", "Porażki", "Porażek")}` : "";
   $("ps").style.width = o.razem ? `clamp(${o.sukcesy ? 110 : 0}px, ${o.sukcesy / o.razem * 100}%, calc(100% - ${o.porazki ? 110 : 0}px))` : "0";
   $("pasek").style.visibility = o.razem ? "" : "hidden";
 
@@ -123,7 +124,8 @@ function rysuj() {
   $("karma").textContent = g.karma;
 
   for (const b of document.querySelectorAll("[data-r]")) b.disabled = !online;
-  if (!o.moznaZamienic) document.querySelector("[data-r=zamien]").disabled = true;
+  for (const [s, ok] of [["[data-r=porazki][data-o='-2'],[data-r=zamien][data-o='1']", o.mniejPorazek], ["[data-r=sukcesy][data-o='-2'],[data-r=zamien][data-o='-1']", o.mniejSukcesow]])
+    for (const b of document.querySelectorAll(s)) b.disabled ||= !ok;
   $("ciagnij").disabled = !online || !o.moznaCiagnac;
   $("ponow").hidden = !o.moznaKarma; $("ponow").disabled = !online;
 }

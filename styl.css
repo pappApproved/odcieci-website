@@ -18,6 +18,7 @@ aside button,#kto button{border-color:var(--oliwka)}
 button[aria-pressed=true]{background:var(--krem);color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--zolty);outline-offset:2px}aside :focus-visible,#kto :focus-visible{outline-color:var(--rdza)}
+.tytul{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
 .grupy{display:flex;flex-wrap:wrap;gap:16px 28px}.et{display:block;font-size:15px;margin-bottom:6px}
 .rzad{display:flex;flex-wrap:wrap;gap:6px}.akcje{gap:10px}
 .kw{width:44px;padding:0;font-size:22px;flex:none}

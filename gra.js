@@ -3,27 +3,27 @@
 // ws = wyjątkowy sukces, s = sukces, ks = kosztowny sukces,
 // pk = porażka z korzyścią, p = porażka, wp = wyjątkowa porażka
 export const KARTY = {
-  ws: { nazwa: "Wyjątkowy sukces", opis: "Liczy się za 2 sukcesy", s: 2, f: 0, xs: 0, xf: 0 },
+  ws: { nazwa: "Wyjątkowy Sukces", opis: "Liczy się za 2 Sukcesy", s: 2, f: 0, xs: 0, xf: 0 },
   s: { nazwa: "Sukces", opis: "Udało się", s: 1, f: 0, xs: 0, xf: 0 },
-  ks: { nazwa: "Kosztowny sukces", opis: "Udało się, ale coś tracisz", s: 1, f: 0, xs: 0, xf: 2 },
+  ks: { nazwa: "Kosztowny Sukces", opis: "Udało się, ale coś tracisz", s: 1, f: 0, xs: 0, xf: 2 },
   pk: { nazwa: "Porażka z korzyścią", opis: "Nie udało się, ale coś zyskujesz", s: 0, f: 1, xs: 2, xf: 0 },
   p: { nazwa: "Porażka", opis: "Nie udało się", s: 0, f: 1, xs: 0, xf: 0 },
-  wp: { nazwa: "Wyjątkowa porażka", opis: "Liczy się za 2 porażki", s: 0, f: 2, xs: 0, xf: 0 }
+  wp: { nazwa: "Wyjątkowa Porażka", opis: "Liczy się za 2 Porażki", s: 0, f: 2, xs: 0, xf: 0 }
 };
 export const RODZAJE = Object.keys(KARTY);
-export const TRUDNOSC = ["Łatwy", "Średni", "Trudny", "Niestandardowy"];
+export const TRUDNOSC = ["Łatwy", "Średni", "Trudny"];
 export const ZLOZONOSC = ["Niska", "Normalna", "Wysoka"];
-export const WLASNY = 3; // numer trudności „Niestandardowy”
 export const MAX_KART = 40; // najwięcej kart jednego rodzaju w teście niestandardowym
 
 export const sukces = (k) => k === "ws" || k === "s" || k === "ks";
 
 const czysty = { ms: 0, mf: 0, conv: 0, s: 0, f: 0, xs: 0, xf: 0, karta: null, przed: null, bok: [], log: [] };
-export const START = { trud: 1, zloz: 0, wiele: false, cel: 2, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
+export const START = { trud: 1, zloz: 0, wlasny: false, wiele: false, cel: 2, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
 
 // Baza usuwa puste listy i wartości null, więc przy odczycie je uzupełniamy.
 export function uzupelnij(g) {
   const w = { ...START, ...(g || {}) };
+  if (w.trud > 2) { w.trud = 1; w.wlasny = true; } // zapis z pierwszej wersji strony
   w.bok = Object.values(w.bok || {});
   w.log = Object.values(w.log || {});
   return w;
@@ -40,20 +40,24 @@ export function podstawa(trud, zloz) {
 }
 
 export function talia(g) {
-  const d = g.trud === WLASNY
+  const d = g.wlasny
     ? Object.fromEntries(RODZAJE.map((k) => [k, g.wlasna?.[k] || 0]))
     : podstawa(g.trud, g.zloz);
-  d.s += g.ms + g.xs;
-  d.p += g.mf + g.xf;
-  // zamiana porażki na sukces: najpierw zwykłe, potem z korzyścią; zawsze zostaje min. 1 porażka
-  for (let i = 0; i < g.conv && moznaZamienic(d); i++) {
-    d[d.p > 0 ? "p" : "pk"]--;
-    d.s++;
-  }
+  // ms, mf i conv to suma kliknięć: plus dodaje, minus odejmuje
+  d.s += Math.max(0, g.ms) + g.xs;
+  d.p += Math.max(0, g.mf) + g.xf;
+  for (let i = g.ms; i < 0 && mniejSukcesow(d); i++) d[zwyklySukces(d)]--;
+  for (let i = g.mf; i < 0 && mniejPorazek(d); i++) d[zwyklaPorazka(d)]--;
+  for (let i = 0; i < g.conv && mniejPorazek(d); i++) { d[zwyklaPorazka(d)]--; d.s++; }
+  for (let i = g.conv; i < 0 && mniejSukcesow(d); i++) { d[zwyklySukces(d)]--; d.p++; }
   for (const k of g.bok) d[k] = Math.max(0, d[k] - 1);
   return d;
 }
-const moznaZamienic = (d) => d.p + d.pk > 0 && d.p + d.pk + d.wp > 1;
+// Najpierw ubywają zwykłe karty, potem kosztowne i z korzyścią, nigdy wyjątkowe. Zawsze zostaje min. 1 porażka.
+const zwyklySukces = (d) => d.s > 0 ? "s" : "ks";
+const zwyklaPorazka = (d) => d.p > 0 ? "p" : "pk";
+const mniejSukcesow = (d) => d.s + d.ks > 0;
+const mniejPorazek = (d) => d.p + d.pk > 0 && d.p + d.pk + d.wp > 1;
 
 export function opis(g) {
   const d = talia(g);
@@ -65,7 +69,7 @@ export function opis(g) {
     szansa: razem ? Math.round(sukcesy / razem * 100) : 0,
     moznaCiagnac: !koniec && ile({ ...g, bok: [] }) > 0,
     moznaKarma: !!g.karta && !sukces(g.karta) && g.karma > 0 && !!g.przed && ile({ ...g, ...g.przed, bok: [...g.bok, g.karta] }) > 0,
-    moznaZamienic: moznaZamienic(d)
+    mniejSukcesow: mniejSukcesow(d), mniejPorazek: mniejPorazek(d)
   };
 }
 const ile = (g) => Object.values(talia(g)).reduce((a, b) => a + b, 0);
@@ -89,14 +93,15 @@ function wyciagnij(g, kto) {
 // Każdy ruch dostaje stan i zwraca nowy albo undefined, gdy ruch jest niedozwolony.
 const zakres = (n, a, b) => Math.min(b, Math.max(a, n));
 export const RUCHY = {
-  trudnosc: (g, n) => ({ ...g, trud: n, wlasna: n === WLASNY && !g.wlasna ? podstawa(g.trud === WLASNY ? 1 : g.trud, g.zloz) : g.wlasna }),
+  tryb: (g, wlasny) => g.wlasny === wlasny ? undefined : { ...g, ...czysty, wlasny, wlasna: g.wlasna || podstawa(g.trud, g.zloz) },
+  trudnosc: (g, n) => ({ ...g, trud: n }),
   zlozonosc: (g, n) => ({ ...g, zloz: n }),
   rodzaj: (g, wiele) => g.wiele === wiele ? undefined : { ...g, ...czysty, wiele },
   wlasna: (g, k, o) => ({ ...g, wlasna: { ...g.wlasna, [k]: zakres((g.wlasna?.[k] || 0) + o, 0, MAX_KART) } }),
   cel: (g, o) => ({ ...g, cel: zakres(g.cel + o, 2, 12) }),
-  dodajPorazki: (g) => ({ ...g, mf: g.mf + 2 }),
-  dodajSukcesy: (g) => ({ ...g, ms: g.ms + 2 }),
-  zamien: (g) => opis(g).moznaZamienic ? { ...g, conv: g.conv + 1 } : undefined,
+  porazki: (g, o) => o > 0 || opis(g).mniejPorazek ? { ...g, mf: g.mf + o } : undefined,
+  sukcesy: (g, o) => o > 0 || opis(g).mniejSukcesow ? { ...g, ms: g.ms + o } : undefined,
+  zamien: (g, o) => opis(g)[o > 0 ? "mniejPorazek" : "mniejSukcesow"] ? { ...g, conv: g.conv + o } : undefined,
   // „nr” to numer ostatniej karty, którą widział klikający: dwa kliknięcia naraz nie wyciągną dwóch kart
   ciagnij: (g, nr, kto) => g.nr === nr && opis(g).moznaCiagnac ? wyciagnij({ ...g, bok: [] }, kto) : undefined,
   ponow: (g, nr, kto) => g.nr === nr && opis(g).moznaKarma

@@ -22,15 +22,18 @@
 </form>
 <div id="gra" hidden>
   <main>
-    <h2>Test</h2>
+    <div class="tytul"><h2>Test</h2><div class="rzad" id="tryb" role="group" aria-label="Test standardowy czy niestandardowy"></div></div>
     <div class="grupy">
-      <div><span class="et" id="e1">Trudność</span><div class="rzad" id="trud" role="group" aria-labelledby="e1"></div></div>
-      <div id="zlozBox"><span class="et" id="e2">Złożoność</span><div class="rzad" id="zloz" role="group" aria-labelledby="e2"></div></div>
+      <div class="std"><span class="et" id="e1">Trudność</span><div class="rzad" id="trud" role="group" aria-labelledby="e1"></div></div>
+      <div class="std"><span class="et" id="e2">Złożoność</span><div class="rzad" id="zloz" role="group" aria-labelledby="e2"></div></div>
       <div><span class="et" id="e3">Rodzaj testu</span><div class="rzad" id="rodzaj" role="group" aria-labelledby="e3"></div></div>
-      <div><span class="et" id="e4">Zmień talię</span><div class="rzad" role="group" aria-labelledby="e4">
-        <button type="button" data-r="dodajPorazki">+2 porażki</button>
-        <button type="button" data-r="dodajSukcesy">+2 sukcesy</button>
-        <button type="button" data-r="zamien">Porażka → sukces</button>
+      <div class="std"><span class="et" id="e4">Zmień talię</span><div class="rzad" role="group" aria-labelledby="e4">
+        <button type="button" data-r="sukcesy" data-o="2">+2 Sukcesy</button>
+        <button type="button" data-r="sukcesy" data-o="-2">−2 Sukcesy</button>
+        <button type="button" data-r="porazki" data-o="2">+2 Porażki</button>
+        <button type="button" data-r="porazki" data-o="-2">−2 Porażki</button>
+        <button type="button" data-r="zamien" data-o="1">Porażka → Sukces</button>
+        <button type="button" data-r="zamien" data-o="-1">Sukces → Porażka</button>
       </div></div>
     </div>
     <div id="wlasna" hidden><span class="et">Liczba kart w talii</span><div id="wlasnaLista"></div></div>
@@ -51,7 +54,7 @@
         <div id="licznik">
           <div class="lic"><b>Sukcesy</b><span id="ls" class="kolka"></span><span id="lsT"></span></div>
           <div class="lic"><b>Porażki</b><span id="lf" class="kwadraty"></span><span id="lfT"></span></div>
-          <div class="lic"><span>Potrzebne sukcesy</span><button type="button" class="kw" data-r="cel" data-o="-1" aria-label="Mniej potrzebnych sukcesów">−</button><b id="cel"></b><button type="button" class="kw" data-r="cel" data-o="1" aria-label="Więcej potrzebnych sukcesów">+</button></div>
+          <div class="lic"><span>Potrzebne Sukcesy</span><button type="button" class="kw" data-r="cel" data-o="-1" aria-label="Mniej potrzebnych Sukcesów">−</button><b id="cel"></b><button type="button" class="kw" data-r="cel" data-o="1" aria-label="Więcej potrzebnych Sukcesów">+</button></div>
         </div>
         <p id="status"></p>
         <div class="rzad akcje">
