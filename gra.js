@@ -43,13 +43,15 @@ export function talia(g) {
   const d = g.wlasny
     ? Object.fromEntries(RODZAJE.map((k) => [k, g.wlasna?.[k] || 0]))
     : podstawa(g.trud, g.zloz);
-  // ms, mf i conv to suma kliknięć: plus dodaje, minus odejmuje
-  d.s += Math.max(0, g.ms) + g.xs;
-  d.p += Math.max(0, g.mf) + g.xf;
-  for (let i = g.ms; i < 0 && mniejSukcesow(d); i++) d[zwyklySukces(d)]--;
-  for (let i = g.mf; i < 0 && mniejPorazek(d); i++) d[zwyklaPorazka(d)]--;
-  for (let i = 0; i < g.conv && mniejPorazek(d); i++) { d[zwyklaPorazka(d)]--; d.s++; }
-  for (let i = g.conv; i < 0 && mniejSukcesow(d); i++) { d[zwyklySukces(d)]--; d.p++; }
+  // ms, mf i conv to suma kliknięć: plus dodaje, minus odejmuje.
+  // W teście niestandardowym tych przycisków nie widać, więc nie działają.
+  const { ms, mf, conv } = g.wlasny ? czysty : g;
+  d.s += Math.max(0, ms) + g.xs;
+  d.p += Math.max(0, mf) + g.xf;
+  for (let i = ms; i < 0 && mniejSukcesow(d); i++) d[zwyklySukces(d)]--;
+  for (let i = mf; i < 0 && mniejPorazek(d); i++) d[zwyklaPorazka(d)]--;
+  for (let i = 0; i < conv && mniejPorazek(d); i++) { d[zwyklaPorazka(d)]--; d.s++; }
+  for (let i = conv; i < 0 && mniejSukcesow(d); i++) { d[zwyklySukces(d)]--; d.p++; }
   for (const k of g.bok) d[k] = Math.max(0, d[k] - 1);
   return d;
 }
@@ -93,7 +95,7 @@ function wyciagnij(g, kto) {
 // Każdy ruch dostaje stan i zwraca nowy albo undefined, gdy ruch jest niedozwolony.
 const zakres = (n, a, b) => Math.min(b, Math.max(a, n));
 export const RUCHY = {
-  tryb: (g, wlasny) => g.wlasny === wlasny ? undefined : { ...g, ...czysty, wlasny, wlasna: g.wlasna || podstawa(g.trud, g.zloz) },
+  tryb: (g, wlasny) => g.wlasny === wlasny ? undefined : { ...g, wlasny, wlasna: g.wlasna || podstawa(g.trud, g.zloz) },
   trudnosc: (g, n) => ({ ...g, trud: n }),
   zlozonosc: (g, n) => ({ ...g, zloz: n }),
   rodzaj: (g, wiele) => g.wiele === wiele ? undefined : { ...g, ...czysty, wiele },
