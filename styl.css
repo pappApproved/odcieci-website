@@ -60,5 +60,13 @@ input,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(
 textarea{min-height:140px;display:block}label{display:block;font-weight:600}
 .poz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
 .zapisz{background:var(--oliwka);color:var(--krem)}
+#uchwyt{display:none}
+@media(min-width:940px){
+#gra{flex-wrap:nowrap}main{flex:1 1 0}
+aside{position:relative;flex:0 0 clamp(300px,var(--szer,340px),100% - 480px)}
+#uchwyt{display:block;position:absolute;left:-8px;top:0;bottom:0;width:16px;cursor:col-resize;touch-action:none}
+#uchwyt::before{content:"";position:absolute;left:5px;top:min(50%,45vh);width:6px;height:56px;margin-top:-28px;border-radius:3px;background:#8b9188}
+#uchwyt:hover::before,#uchwyt:focus-visible::before,#uchwyt.ciagnie::before{background:var(--rdza)}
+}
 @media(prefers-reduced-motion:reduce){#karta.nowa{animation:none}#ps{transition:none}}
 @media(max-width:420px){.pary button{padding:8px}header,main,aside{padding-left:16px;padding-right:16px}}

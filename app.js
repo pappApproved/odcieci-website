@@ -76,6 +76,24 @@ function start() {
   });
 }
 
+// Szerokość karty postaci: osobna na każdym urządzeniu, nie idzie do bazy.
+{
+  const u = $("uchwyt"), pasek = $("pasekKarty");
+  const szer = (px) => {
+    if (px) pasek.style.setProperty("--szer", px + "px"); else pasek.style.removeProperty("--szer");
+    pamiec.set("odcieci-szer", px || "");
+  };
+  const teraz = () => pasek.getBoundingClientRect().width;
+  const zapisana = +pamiec.get("odcieci-szer");
+  if (zapisana > 0) szer(zapisana);
+  let start = null;
+  u.onpointerdown = (e) => { start = { x: e.clientX, w: teraz() }; u.setPointerCapture(e.pointerId); u.classList.add("ciagnie"); e.preventDefault(); };
+  u.onpointermove = (e) => { if (start) szer(Math.round(start.w + start.x - e.clientX)); };
+  u.onpointerup = u.onpointercancel = () => { if (start) szer(Math.round(teraz())); start = null; u.classList.remove("ciagnie"); };
+  u.ondblclick = () => szer(0);
+  u.onkeydown = (e) => { const o = { ArrowLeft: 20, ArrowRight: -20 }[e.key]; if (o) { e.preventDefault(); szer(Math.round(teraz() + o)); szer(Math.round(teraz())); } };
+}
+
 function budujPrzyciski() {
   const b = (t, r, v) => { const x = el("button", { type: "button", textContent: t }); x.dataset.r = r; x.dataset.v = v; return x; };
   $("tryb").append(b("Standardowy", "tryb", false), b("Niestandardowy", "tryb", true));
