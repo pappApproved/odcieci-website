@@ -44,8 +44,8 @@
 </form>
 <div id="gra" hidden>
   <main>
-    <div class="tytul"><h2>Test</h2><div class="rzad" id="tryb" role="group" aria-label="Test standardowy czy niestandardowy"></div></div>
-    <div class="grupy">
+    <div class="tytul"><h2>Test</h2><div class="rzad mg" id="tryb" role="group" aria-label="Test standardowy czy niestandardowy"></div></div>
+    <div class="grupy mg">
       <div class="std"><span class="et" id="e1">Trudność</span><div class="rzad" id="trud" role="group" aria-labelledby="e1"></div></div>
       <div class="std"><span class="et" id="e2">Złożoność</span><div class="rzad" id="zloz" role="group" aria-labelledby="e2"></div></div>
       <div><span class="et" id="e3">Rodzaj testu</span><div class="rzad" id="rodzaj" role="group" aria-labelledby="e3"></div></div>
@@ -72,7 +72,7 @@
         </div>
       </div></div>
     </div>
-    <div id="wlasna" hidden><span class="et">Liczba kart w talii</span><div id="wlasnaLista"></div></div>
+    <div id="wlasna" class="mg" hidden><span class="et">Liczba kart w talii</span><div id="wlasnaLista"></div></div>
     <div>
       <b id="talia"></b>
       <div id="pasek"><span id="ps" tabindex="0" aria-describedby="rs"></span><span id="pp" tabindex="0" aria-describedby="rp"></span><div id="rs" class="rozpiska" role="tooltip"></div><div id="rp" class="rozpiska" role="tooltip"></div></div>
@@ -88,15 +88,15 @@
       </div>
       <div class="obok">
         <div id="licznik">
-          <div class="lic"><b>Sukcesy</b><span id="ls" class="kolka"></span><button type="button" class="kw" data-r="licz" data-k="s" data-o="-1" aria-label="Odejmij Sukces">−</button><button type="button" class="kw" data-r="licz" data-k="s" data-o="1" aria-label="Dodaj Sukces">+</button><span id="lsT"></span></div>
-          <div class="lic"><b>Porażki</b><span id="lf" class="kwadraty"></span><button type="button" class="kw" data-r="licz" data-k="f" data-o="-1" aria-label="Odejmij Porażkę">−</button><button type="button" class="kw" data-r="licz" data-k="f" data-o="1" aria-label="Dodaj Porażkę">+</button><span id="lfT"></span></div>
-          <div class="lic"><span>Potrzebne Sukcesy</span><button type="button" class="kw" data-r="cel" data-o="-1" aria-label="Mniej potrzebnych Sukcesów">−</button><b id="cel"></b><button type="button" class="kw" data-r="cel" data-o="1" aria-label="Więcej potrzebnych Sukcesów">+</button></div>
+          <div class="lic"><b>Sukcesy</b><span id="ls" class="kolka"></span><button type="button" class="kw mg" data-r="licz" data-k="s" data-o="-1" aria-label="Odejmij Sukces">−</button><button type="button" class="kw mg" data-r="licz" data-k="s" data-o="1" aria-label="Dodaj Sukces">+</button><span id="lsT"></span></div>
+          <div class="lic"><b>Porażki</b><span id="lf" class="kwadraty"></span><button type="button" class="kw mg" data-r="licz" data-k="f" data-o="-1" aria-label="Odejmij Porażkę">−</button><button type="button" class="kw mg" data-r="licz" data-k="f" data-o="1" aria-label="Dodaj Porażkę">+</button><span id="lfT"></span></div>
+          <div class="lic mg"><span>Potrzebne Sukcesy</span><button type="button" class="kw" data-r="cel" data-o="-1" aria-label="Mniej potrzebnych Sukcesów">−</button><b id="cel"></b><button type="button" class="kw" data-r="cel" data-o="1" aria-label="Więcej potrzebnych Sukcesów">+</button></div>
         </div>
         <p id="status"></p>
         <div class="rzad akcje">
           <button type="button" id="ciagnij">Ciągnij kartę</button>
           <div id="ponowBox"><button type="button" id="ponow" aria-describedby="ponowT">Ponów za punkt karmy</button><div id="ponowT" class="rozpiska" role="tooltip"></div></div>
-          <button type="button" data-r="nowy">Nowy test</button>
+          <button type="button" class="mg" data-r="nowy">Nowy test</button>
         </div>
       </div>
     </div>
@@ -104,9 +104,9 @@
   </main>
   <aside id="pasekKarty">
     <div id="uchwyt" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Szerokość karty postaci" aria-controls="pasekKarty" title="Przeciągnij, żeby zmienić szerokość. Dwuklik przywraca."></div>
-    <div class="glowa"><h2>Karta postaci</h2><div class="rzad" id="kartaAkcje"><button type="button" id="edytuj">Edytuj</button><button type="button" id="wczytaj" hidden>Wczytaj ostatnią kartę</button></div></div>
+    <div class="glowa"><h2>Karta postaci</h2><div class="rzad" id="kartaAkcje"><button type="button" id="edytuj">Edytuj</button><button type="button" class="mg" id="wczytaj" hidden>Wczytaj ostatnią kartę</button></div></div>
     <div class="blaszka"><b id="imie"></b><span id="dane"></span></div>
-    <div class="glowa"><h3>Punkty karmy</h3><div class="lic"><button type="button" class="kw" data-r="karma" data-o="-1" aria-label="Odejmij punkt karmy">−</button><b id="karma"></b><button type="button" class="kw" data-r="karma" data-o="1" aria-label="Dodaj punkt karmy">+</button></div></div>
+    <div class="glowa"><h3>Punkty karmy</h3><div class="lic"><button type="button" class="kw mg" data-r="karma" data-o="-1" aria-label="Odejmij punkt karmy">−</button><b id="karma"></b><button type="button" class="kw mg" data-r="karma" data-o="1" aria-label="Dodaj punkt karmy">+</button></div></div>
     <div id="arkusz"></div>
     <form id="edycja" hidden></form>
   </aside>

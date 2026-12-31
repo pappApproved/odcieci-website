@@ -1,6 +1,6 @@
 :root{color-scheme:light;--piach:#ead9b0;--jasny:#f4e8c8;--ink:#26261a;--oliwka:#4b5332;--ciemna:#2f3a2c;--krem:#f6efd8;--linia:#d8cfa9;--rdza:#96300f;--blacha:#e9ece6;--zolty:#f3c552}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
+[hidden],.fobis .mg{display:none!important}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--piach);color:var(--ink);font:16px/1.45 Saira,system-ui,sans-serif}
 header{background:var(--ciemna);color:var(--krem);padding:14px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
 h1{margin:0;font:400 32px/1.1 "Saira Stencil One",Saira,sans-serif}

@@ -18,7 +18,9 @@ const KARTA_START = {
   umiejetnosci: [{ a: "Strzelanie 1", b: "efekt do wyboru" }],
   historia: "Kiedy Fobis miał dwadzieścia lat, jego ojciec poważnie zachorował. Leczenie kosztowało więcej, niż rodzina mogła zapłacić. Fobis zaciągnął się do armii, żeby zarobić na leki i terapię."
 };
-const DZIALY = [["umiejetnosci", "Umiejętności", "Efekt na talię"], ["sprzet", "Sprzęt", "Opis"], ["rany", "Rany", "Opis"], ["zdolnosci", "Zdolności", "Opis"], ["cechy", "Cechy", "Opis"]];
+const DZIALY = [["umiejetnosci", "Umiejętności", "Efekt na talię"], ["zdolnosci", "Zdolności", "Opis"], ["cechy", "Cechy", "Opis"], ["sprzet", "Sprzęt", "Opis"], ["rany", "Rany", "Opis"], ["inne", "Inne", "Opis"]];
+// Tych działów Fobis nie edytuje. Klasa „mg” w index.html ukrywa przed Fobisem resztę sterowania.
+const zablokowany = (id) => ja === "Fobis" && ["umiejetnosci", "zdolnosci", "cechy"].includes(id);
 
 const OSOBY = ["Popcok", "Fobis"];
 
@@ -109,7 +111,7 @@ function start() {
   $("edycja").addEventListener("submit", (e) => {
     e.preventDefault();
     const nowa = { ...edycja };
-    for (const [id] of DZIALY) nowa[id] = (nowa[id] || []).filter((w) => w.a.trim());
+    for (const [id] of DZIALY) nowa[id] = ((zablokowany(id) ? karta : nowa)[id] || []).filter((w) => w.a.trim());
     const koniec = () => { edycja = null; rysujKarte(); };
     if (JSON.stringify(porzadek(nowa)) === JSON.stringify(porzadek(karta))) koniec();
     else podmien(nowa).then(koniec).catch(blad);
@@ -213,6 +215,7 @@ function budujPrzyciski() {
 function rysuj() {
   const gotowe = gra && karta;
   document.body.classList.toggle("gosc", !ja);
+  document.body.classList.toggle("fobis", ja === "Fobis");
   $("kto").hidden = !!ja || !gotowe || sprawdzam;
   $("gra").hidden = !ja || !gotowe;
   if (gotowe) info(online ? "" : "Brak połączenia. Czekam na powrót internetu…");
@@ -260,6 +263,8 @@ function rysuj() {
   $("ponow").disabled = !online;
 }
 
+const wiersze = (l) => l?.length ? l.map((w) => el("div", { className: "wiersz" }, el("b", { textContent: w.a }), el("span", { textContent: w.b }))) : [el("div", { className: "pusto", textContent: "brak" })];
+
 function rysujKarte() {
   if (!karta) return;
   $("wczytaj").hidden = !kopia;
@@ -268,7 +273,7 @@ function rysujKarte() {
   $("edycja").hidden = !edycja;
   const otwarta = $("arkusz").querySelector("details")?.open;
   $("arkusz").replaceChildren(...DZIALY.map(([id, tytul]) => el("div", {}, el("h3", { textContent: tytul }),
-    ...(karta[id]?.length ? karta[id].map((w) => el("div", { className: "wiersz" }, el("b", { textContent: w.a }), el("span", { textContent: w.b }))) : [el("div", { className: "pusto", textContent: "brak" })]))),
+    ...wiersze(karta[id]))),
   el("details", { open: !!otwarta }, el("summary", { textContent: "Historia" }), el("p", { textContent: karta.historia })));
 }
 
@@ -277,6 +282,7 @@ function rysujEdycje() {
   $("edycja").replaceChildren(
     el("div", {}, el("label", {}, "Imię", pole("input", edycja, "imie", "Imię")), el("label", {}, "Dane", pole("input", edycja, "dane", "Dane"))),
     ...DZIALY.map(([id, tytul, druga]) => {
+      if (zablokowany(id)) return el("div", {}, el("h3", { textContent: tytul }), ...wiersze(karta[id]));
       const lista = edycja[id] ||= [];
       return el("div", {}, el("h3", { textContent: tytul }),
         ...lista.map((w, i) => el("div", { className: "poz" }, pole("input", w, "a", `${tytul}: nazwa`), pole("input", w, "b", `${tytul}: ${druga}`),
