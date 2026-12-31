@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, sukces, odmiana } from "./gra.js";
+import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
 const config = {
@@ -175,7 +175,9 @@ function rysuj() {
   for (const b of document.querySelectorAll("[data-r=licz]")) b.disabled ||= +b.dataset.o < 0 ? g[b.dataset.k] <= 0 : g[b.dataset.k] >= (b.dataset.k === "s" ? g.cel : 3);
   $("edytuj").disabled = $("wczytaj").disabled = !online;
   $("ciagnij").disabled = !online || !o.moznaCiagnac;
-  $("ponow").hidden = !o.moznaKarma; $("ponow").disabled = !online;
+  $("ponowBox").hidden = !o.moznaKarma;
+  if (o.moznaKarma) { const k = szansaKarma(g); $("ponowT").textContent = `Szansa na Sukces: ${k.szansa}% (${k.sukcesy} z ${k.razem} ${odmiana(k.razem, "karty", "kart", "kart")})`; }
+  $("ponow").disabled = !online;
 }
 
 function rysujKarte() {

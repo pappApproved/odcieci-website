@@ -61,6 +61,15 @@ const zwyklaPorazka = (d) => d.p > 0 ? "p" : "pk";
 const mniejSukcesow = (d) => d.s + d.ks > 0;
 const mniejPorazek = (d) => d.p + d.pk > 0 && d.p + d.pk + d.wp > 1;
 
+// Stan, z którego ciągnie się po użyciu karmy: licznik sprzed karty, a karta odłożona na bok.
+const doPonowienia = (g) => ({ ...g, ...g.przed, bok: [...g.bok, g.karta] });
+
+// Szansa na Sukces po użyciu karmy.
+export function szansaKarma(g) {
+  const d = talia(doPonowienia(g)), sukcesy = d.ws + d.s + d.ks, razem = sukcesy + d.pk + d.p + d.wp;
+  return { sukcesy, razem, szansa: razem ? Math.round(sukcesy / razem * 100) : 0 };
+}
+
 export function opis(g) {
   const d = talia(g);
   const sukcesy = d.ws + d.s + d.ks, porazki = d.pk + d.p + d.wp, razem = sukcesy + porazki;
@@ -70,7 +79,7 @@ export function opis(g) {
     d, sukcesy, porazki, razem, wygrana, przegrana, koniec,
     szansa: razem ? Math.round(sukcesy / razem * 100) : 0,
     moznaCiagnac: !koniec && ile({ ...g, bok: [] }) > 0,
-    moznaKarma: !!g.karta && !sukces(g.karta) && g.karma > 0 && !!g.przed && ile({ ...g, ...g.przed, bok: [...g.bok, g.karta] }) > 0,
+    moznaKarma: !!g.karta && !sukces(g.karta) && g.karma > 0 && !!g.przed && ile(doPonowienia(g)) > 0,
     mniejSukcesow: mniejSukcesow(d), mniejPorazek: mniejPorazek(d)
   };
 }
@@ -112,7 +121,7 @@ export const RUCHY = {
   // „nr” to numer ostatniej karty, którą widział klikający: dwa kliknięcia naraz nie wyciągną dwóch kart
   ciagnij: (g, nr, kto) => g.nr === nr && opis(g).moznaCiagnac ? wyciagnij({ ...g, bok: [] }, kto) : undefined,
   ponow: (g, nr, kto) => g.nr === nr && opis(g).moznaKarma
-    ? wyciagnij({ ...g, ...g.przed, karma: g.karma - 1, bok: [...g.bok, g.karta] }, kto) : undefined,
+    ? wyciagnij({ ...doPonowienia(g), karma: g.karma - 1 }, kto) : undefined,
   nowy: (g) => ({ ...g, ...czysty }),
   karma: (g, o) => ({ ...g, karma: Math.max(0, g.karma + o) })
 };

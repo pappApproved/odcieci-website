@@ -20,7 +20,7 @@ button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--zolty);outline-offset:2px}aside :focus-visible,#kto :focus-visible{outline-color:var(--rdza)}
 .tytul{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
 .grupy{display:flex;flex-wrap:wrap;gap:16px 28px}.et{display:block;font-size:15px;margin-bottom:6px}
-.rzad{display:flex;flex-wrap:wrap;gap:6px}.akcje{gap:10px}
+.rzad{display:flex;flex-wrap:wrap;gap:6px}.akcje{gap:10px;align-items:flex-start}
 .pary{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:6px;justify-content:start}
 .kw{width:44px;padding:0;font-size:22px;flex:none}
 #wlasnaLista{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 28px}
@@ -31,6 +31,9 @@ button:disabled{opacity:.45;cursor:default}
 #ps:has(+#pp:empty),#pp{border-radius:8px}#ps:empty,#pp:empty{pointer-events:none}
 .rozpiska{display:none;position:absolute;z-index:2;top:calc(100% + 6px);left:0;min-width:230px;padding:10px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--krem);color:var(--ink);line-height:1.6;font-weight:400;box-shadow:0 6px 16px #0006;pointer-events:none}
 #rp{left:auto;right:0}.rozpiska div{display:flex;justify-content:space-between;gap:20px}
+#ponowBox{position:relative}#ponowT{top:auto;bottom:calc(100% + 6px);min-width:0;width:max-content}
+#ponow:hover+#ponowT,#ponow:focus-visible+#ponowT{display:block}
+@media(hover:none){#ponowBox #ponowT{display:block;position:static;width:auto;padding:4px 0 0;border:0;background:none;color:inherit;box-shadow:none;font-size:15px}}
 #ps:hover~#rs,#ps:focus~#rs,#pp:hover~#rp,#pp:focus~#rp{display:block}#ps:hover~#rp,#pp:hover~#rs{display:none}
 .stol{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:center}
 .karty{display:flex;gap:20px}
