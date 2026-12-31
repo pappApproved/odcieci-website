@@ -20,7 +20,8 @@ export const sukces = (k) => k === "ws" || k === "s" || k === "ks";
 // celF to liczba Porażek do przegranej: każdy nowy test zaczyna od trzech
 const czysty = { celF: 3, ms: 0, mf: 0, conv: 0, s: 0, f: 0, xs: 0, xf: 0, karta: null, przed: null, bok: [], log: [] };
 // tajny, tajneS i tajneF ukrywają przed Fobisem talię i oba limity; nowy test ich nie zmienia, żeby nic się nie odkryło
-export const START = { trud: 1, zloz: 0, wlasny: false, wiele: false, cel: 2, tajny: false, tajneS: false, tajneF: false, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
+// scena to { id, tytul } tego, co widać zamiast testu; null oznacza test
+export const START = { scena: null, nazwa: "", trud: 1, zloz: 0, wlasny: false, wiele: false, cel: 2, tajny: false, tajneS: false, tajneF: false, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
 
 // Baza usuwa puste listy i wartości null, więc przy odczycie je uzupełniamy.
 export function uzupelnij(g) {
@@ -130,6 +131,9 @@ export const RUCHY = {
   ciagnij: (g, nr, kto) => g.nr === nr && opis(g).moznaCiagnac ? wyciagnij({ ...g, bok: [] }, kto) : undefined,
   ponow: (g, nr, kto) => g.nr === nr && opis(g).moznaKarma
     ? wyciagnij({ ...doPonowienia(g), karma: g.karma - 1 }, kto) : undefined,
+  test: (g) => g.scena ? { ...g, scena: null } : undefined,
+  scena: (g, id, tytul) => g.scena?.id === id && g.scena.tytul === tytul ? undefined : { ...g, scena: { id, tytul } },
+  nazwa: (g, t) => ({ ...g, nazwa: t.trim().slice(0, 80) }),
   nowy: (g) => ({ ...g, ...czysty }),
   karma: (g, o) => ({ ...g, karma: Math.max(0, g.karma + o) })
 };

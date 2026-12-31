@@ -44,7 +44,14 @@
 </form>
 <div id="gra" hidden>
   <main>
-    <div class="tytul"><h2>Test</h2><div class="rzad mg" id="tryb" role="group" aria-label="Test standardowy czy niestandardowy"></div><label class="ptak mg"><input type="checkbox" data-u="tajny" aria-label="Tajny test: Fobis nie widzi talii ani szansy na Sukces">Tajny</label></div>
+    <section id="panel" class="mg" aria-label="Co widać po lewej stronie">
+      <div class="tytul"><div class="rzad"><button type="button" id="pTest">Test</button><button type="button" id="pScena" aria-expanded="false" aria-controls="sceny">Scena</button></div>
+        <label id="nazwaBox">Nazwa testu<input id="nazwa" maxlength="80" placeholder="Test" autocomplete="off"></label></div>
+      <div id="sceny" hidden></div>
+    </section>
+    <section id="scena" aria-live="polite" hidden><h2 id="scenaT"></h2></section>
+    <div id="test">
+    <div class="tytul"><h2 id="testT">Test</h2><div class="rzad mg" id="tryb" role="group" aria-label="Test standardowy czy niestandardowy"></div><label class="ptak mg"><input type="checkbox" data-u="tajny" aria-label="Tajny test: Fobis nie widzi talii ani szansy na Sukces">Tajny</label></div>
     <div class="grupy mg">
       <div class="std"><span class="et" id="e1">Trudność</span><div class="rzad" id="trud" role="group" aria-labelledby="e1"></div></div>
       <div class="std"><span class="et" id="e2">Złożoność</span><div class="rzad" id="zloz" role="group" aria-labelledby="e2"></div></div>
@@ -102,6 +109,7 @@
       </div>
     </div>
     <p id="log"><b>Karty w tym teście: </b><span id="logT"></span></p>
+    </div>
   </main>
   <aside id="pasekKarty">
     <div id="uchwyt" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Szerokość karty postaci" aria-controls="pasekKarty" title="Przeciągnij, żeby zmienić szerokość. Dwuklik przywraca."></div>

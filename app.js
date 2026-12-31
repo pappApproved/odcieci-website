@@ -35,7 +35,7 @@ const klucz = /^[A-Za-z0-9_-]{20,}$/.test(zLinku) ? zLinku : pamiec.get("odcieci
 // Wybór osoby pamięta tylko otwarta karta przeglądarki. Każde nowe wejście pyta od nowa.
 const sesja = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* tryb prywatny */ } } };
 let ja = sesja.get("odcieci-kto") === "Fobis" ? "Fobis" : null;
-let sprawdzam = false;
+let sprawdzam = false, sceny = [], wyborSceny = false;
 let gra = null, karta = null, kopia = null, online = false, ostatni = null, edycja = null;
 
 addEventListener("hashchange", () => location.reload());
@@ -77,7 +77,11 @@ function start() {
   };
   const wejdz = (k, h = "") => { ja = k; sesja.set("odcieci-kto", k); sesja.set("odcieci-haslo", h); $("haslo").value = ""; zglos(); rysuj();
     // Tajne notatki leżą w części bazy, której bez hasła nie da się odczytać.
-    if (k === "Popcok") notatniki.push(notatnik("Tajne", ref(db, `popcok/${klucz}/${h}/notatki`), blad));
+    // Lista przygód i scen też, bo tytuły zdradzają fabułę. Fobis dostaje tylko tytuł wybranej sceny.
+    if (k === "Popcok") {
+      notatniki.push(notatnik("Tajne", ref(db, `popcok/${klucz}/${h}/notatki`), blad));
+      onValue(ref(db, `popcok/${klucz}/${h}/sceny`), (s) => { sceny = Object.values(s.val() || {}); rysujSceny(); rysuj(); }, blad);
+    }
   };
   const logowanie = (tak) => { $("wybor").hidden = tak; $("logowanie").hidden = !tak; $("haslo").value = $("hasloT").textContent = ""; if (tak) $("haslo").focus(); };
   $("wybor").onclick = (e) => { const k = e.target.value; if (k === "Fobis") wejdz(k); else if (k === "Popcok") logowanie(true); };
@@ -109,6 +113,11 @@ function start() {
     const { u } = e.target.dataset;
     if (u) ruch("ukryj", u, e.target.checked).then(rysuj);
   });
+  $("pTest").onclick = () => { wyborSceny = false; rysuj(); ruch("test"); };
+  $("pScena").onclick = () => { wyborSceny = !wyborSceny; rysuj(); };
+  $("sceny").onclick = (e) => { const b = e.target.closest("button"); if (b) ruch("scena", b.dataset.s, b.textContent); };
+  $("nazwa").onchange = () => ruch("nazwa", $("nazwa").value).then(rysuj);
+  $("nazwa").onkeydown = (e) => { if (e.key === "Enter") $("nazwa").blur(); };
   $("ciagnij").onclick = () => ruch("ciagnij", gra.nr, ja);
   $("ponow").onclick = () => ruch("ponow", gra.nr, ja);
   $("edytuj").onclick = () => { edycja = structuredClone(karta); rysujEdycje(); rysujKarte(); };
@@ -216,6 +225,17 @@ function budujPrzyciski() {
   }));
 }
 
+function rysujSceny() {
+  const otwarte = [...$("sceny").querySelectorAll("details[open]")].map((d) => d.dataset.p);
+  $("sceny").replaceChildren(...(sceny.length ? sceny.map((p) => {
+    const d = el("details", { open: otwarte.includes(p.id) }, el("summary", { textContent: p.tytul }), el("div", { className: "rzad" }, ...Object.values(p.sceny || {}).map((s) => {
+      const b = el("button", { type: "button", textContent: s.tytul }); b.dataset.s = s.id; return b;
+    })));
+    d.dataset.p = p.id;
+    return d;
+  }) : [el("p", { textContent: "Lista scen jest pusta." })]));
+}
+
 function rysuj() {
   const gotowe = gra && karta;
   document.body.classList.toggle("gosc", !ja);
@@ -226,6 +246,15 @@ function rysuj() {
   if (gotowe) info(online ? "" : "Brak połączenia. Czekam na powrót internetu…");
   if (!gotowe) return;
   const g = gra, o = opis(g);
+  $("test").hidden = !!g.scena; $("scena").hidden = !g.scena;
+  $("scenaT").textContent = g.scena?.tytul || "";
+  $("testT").textContent = g.nazwa || "Test";
+  $("pTest").ariaPressed = String(!g.scena); $("pScena").ariaPressed = String(!!g.scena);
+  $("pScena").ariaExpanded = String(wyborSceny); $("sceny").hidden = !wyborSceny;
+  $("nazwaBox").hidden = !!g.scena;
+  if (document.activeElement !== $("nazwa")) $("nazwa").value = g.nazwa;
+  $("pTest").disabled = $("nazwa").disabled = !online;
+  for (const b of $("sceny").querySelectorAll("button")) { b.ariaPressed = String(b.dataset.s === g.scena?.id); b.disabled = !online; }
   const wybor = (id, w) => { for (const b of $(id).children) b.ariaPressed = String(JSON.parse(b.dataset.v) === w); };
   wybor("tryb", g.wlasny); wybor("trud", g.trud); wybor("zloz", g.zloz); wybor("rodzaj", g.wiele);
   for (const x of document.querySelectorAll(".std")) x.hidden = g.wlasny;
