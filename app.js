@@ -148,6 +148,9 @@ function rysuj() {
   $("ps").textContent = o.sukcesy ? `${o.sukcesy} ${odmiana(o.sukcesy, "Sukces", "Sukcesy", "Sukcesów")}` : "";
   $("pp").textContent = o.porazki ? `${o.porazki} ${odmiana(o.porazki, "Porażka", "Porażki", "Porażek")}` : "";
   $("ps").style.width = o.razem ? `clamp(${o.sukcesy ? 110 : 0}px, ${o.sukcesy / o.razem * 100}%, calc(100% - ${o.porazki ? 110 : 0}px))` : "0";
+  const rozpiska = (id, typy) => $(id).replaceChildren(...typy.map((k) => el("div", {}, el("span", { textContent: KARTY[k].nazwa }), el("b", { textContent: o.d[k] }))));
+  rozpiska("rs", ["ws", "s", "ks"]); rozpiska("rp", ["pk", "p", "wp"]);
+  $("ps").tabIndex = o.sukcesy ? 0 : -1; $("pp").tabIndex = o.porazki ? 0 : -1;
   $("pasek").style.visibility = o.razem ? "" : "hidden";
 
   const e = KARTY[g.karta];

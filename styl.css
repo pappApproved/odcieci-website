@@ -25,9 +25,13 @@ button:disabled{opacity:.45;cursor:default}
 .kw{width:44px;padding:0;font-size:22px;flex:none}
 #wlasnaLista{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 28px}
 #wlasnaLista div{display:flex;align-items:center;gap:8px}#wlasnaLista span{flex:1}#wlasnaLista b{width:28px;text-align:center}
-#pasek{display:flex;height:40px;margin-top:6px;border-radius:8px;overflow:hidden;font-weight:700;font-size:15px;line-height:40px;white-space:nowrap;background:var(--rdza)}
-#ps{background:var(--blacha);color:var(--ink);transition:width .25s}#pp{flex:1;text-align:right;color:#fff}
+#pasek{position:relative;display:flex;height:40px;margin-top:6px;border-radius:8px;font-weight:700;font-size:15px;line-height:40px;white-space:nowrap;background:var(--rdza)}
+#ps{border-radius:8px 0 0 8px;background:var(--blacha);color:var(--ink);transition:width .25s}#pp{flex:1;text-align:right;color:#fff}
 #ps:not(:empty){padding-left:12px}#pp:not(:empty){padding-right:12px}
+#ps:has(+#pp:empty),#pp{border-radius:8px}#ps:empty,#pp:empty{pointer-events:none}
+.rozpiska{display:none;position:absolute;z-index:2;top:calc(100% + 6px);left:0;min-width:230px;padding:10px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--krem);color:var(--ink);line-height:1.6;font-weight:400;box-shadow:0 6px 16px #0006;pointer-events:none}
+#rp{left:auto;right:0}.rozpiska div{display:flex;justify-content:space-between;gap:20px}
+#ps:hover~#rs,#ps:focus~#rs,#pp:hover~#rp,#pp:focus~#rp{display:block}#ps:hover~#rp,#pp:hover~#rs{display:none}
 .stol{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:center}
 .karty{display:flex;gap:20px}
 .tyl{width:146px;height:232px;border-radius:14px;background:var(--ciemna);border:6px solid var(--blacha);box-shadow:5px 5px 0 #1f271d,10px 10px 0 #b4b9b1;display:grid;place-items:center}
