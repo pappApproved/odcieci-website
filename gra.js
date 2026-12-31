@@ -217,6 +217,12 @@ export function doDobrania(karta, scena) {
   const w = karta.wybory?.[scena.id];
   return w && !w.dobrane?.length ? scena.opcje?.find((x) => x.id === w.opcja)?.dobierz : undefined;
 }
+// Tylko to trafia do Fobisa: bez skrótu dla Popcoka i bez tytułu, który zdradza fabułę.
+// Pola idą alfabetycznie, tak jak oddaje je baza, żeby dało się porównać zapis.
+export function dlaFobisa({ skrot, wstep, tytulFobis, ...s }) {
+  if (s.typ === "wybor" || s.typ === "test") return { ...s, tytul: tytulFobis || s.tytul };
+  return { id: s.id, ...(wstep && { opis: wstep }), tytul: tytulFobis || "Rozmowa z Mistrzem Gry", typ: "opisowa" };
+}
 // Scena z wyborem kończy się sama po potwierdzeniu wszystkiego, pozostałe kończy Popcok.
 export const skonczona = (g, karta, s) => s.typ === "wybor" ? !!karta.wybory?.[s.id] && !doDobrania(karta, s) : !!g.skonczone[s.id];
 export function dobierzUmiejetnosci(karta, scena, dobrane) {

@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, get, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz, potwierdzWybor, doDobrania, skonczona, dobierzUmiejetnosci, cofnijWybor, wyrownajWybory } from "./gra.js";
+import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz, potwierdzWybor, doDobrania, skonczona, dlaFobisa, dobierzUmiejetnosci, cofnijWybor, wyrownajWybory } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
 const config = {
@@ -41,7 +41,7 @@ let gra = null, karta = null, kopia = null, online = false, ostatni = null, edyc
 
 const wszystkie = () => sceny.flatMap((p) => Object.values(p.sceny || {}));
 // Popcok ogląda dowolną scenę, a Fobis zawsze pierwszą nieskończoną, czyli gra.scena.
-const pierwsza = () => { const l = wszystkie(); return l.find((s) => !skonczona(gra, karta, s)) || l.at(-1); };
+const pierwsza = () => { const l = wszystkie(); return dlaFobisa(l.find((s) => !skonczona(gra, karta, s)) || l.at(-1)); };
 const widok = () => gra?.scena && (ja === "Popcok" && wszystkie().find((s) => s.id === moja) || gra.scena);
 const nastepna = () => { const l = wszystkie(), i = l.findIndex((s) => s.id === moja); return i >= 0 && skonczona(gra, karta, l[i]) ? l[i + 1] : undefined; };
 
@@ -299,7 +299,8 @@ function rysujScene() {
   ostatniaScena = stan;
   const wybrana = w ? w.opcja : zaznaczone.opcja, d = doDobrania(karta, s), dobrane = d ? zaznaczone.dobrane.filter((n) => d.z.includes(n)) : [];
   $("scenaTyp").textContent = TYPY[s.typ] || TYPY.opisowa;
-  $("scenaT").textContent = s.tytul; $("scenaO").textContent = s.opis || ""; $("scenaP").textContent = s.pytanie || "";
+  $("scenaT").textContent = s.tytul; $("scenaO").textContent = s.skrot || s.opis || "";
+  $("scenaP").textContent = s.pytanie || (ja === "Fobis" && s.typ === "opisowa" ? "Teraz rozmawiasz z Mistrzem Gry. Mów, co robi twoja postać." : "");
   const opcje = s.typ === "wybor" ? s.opcje || [] : [], aktywne = document.activeElement, fokus = $("opcje").contains(aktywne) && (aktywne.value || aktywne.dataset.o);
   // Co wybór dopisał na kartę: widać to dopiero po potwierdzeniu.
   const dodano = (w, skad = "") => el("div", { className: "dodano" }, el("b", { textContent: "Dodano na kartę postaci" + skad }),
