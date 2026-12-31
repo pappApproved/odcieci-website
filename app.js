@@ -276,12 +276,15 @@ function rysujScene() {
   $("scenaTyp").textContent = TYPY[s.typ] || TYPY.opisowa;
   $("scenaT").textContent = s.tytul; $("scenaO").textContent = s.opis || ""; $("scenaP").textContent = s.pytanie || "";
   const opcje = s.typ === "wybor" ? s.opcje || [] : [], aktywne = document.activeElement, fokus = $("opcje").contains(aktywne) && (aktywne.value || aktywne.dataset.o);
+  // Co wybór dopisał na kartę: widać to dopiero po potwierdzeniu.
+  const dodano = (w) => el("div", { className: "dodano" }, el("b", { textContent: "Dodano na kartę postaci" }),
+    ...[["Umiejętności", w.nazwy || w.um], ["Zdolności", w.zd], ["Cechy", w.ce], ["Historia", w.historia && ["nowy akapit"]]].filter(([, l]) => l?.length).map(([t, l]) => el("span", { textContent: `${t}: ${l.join(", ").toLowerCase()}` })));
   const kafel = (o) => {
-    const on = o.id === wybrana, d = o.dobierz, daje = [...(o.um || []), ...(d ? [`${d.ile} z: ${d.z.join(", ")}`] : []), ...(o.zd || []), ...(o.ce || [])].join(", ");
-    const b = el("button", { type: "button", disabled: !!w || !online, ariaPressed: String(on) }, el("b", { textContent: o.tytul }), el("span", { textContent: o.opis }), el("span", { className: "daje mg", textContent: "Daje: " + daje }));
+    const on = o.id === wybrana, d = o.dobierz;
+    const b = el("button", { type: "button", disabled: !!w || !online, ariaPressed: String(on) }, el("b", { textContent: o.tytul }), el("span", { textContent: o.opis }));
     b.dataset.o = o.id;
-    return el("div", { className: "opcja" + (on ? " on" : w ? " szara" : "") }, b, ...(d && on ? [el("fieldset", { className: "dobierz" }, el("legend", { textContent: w ? "Wybrane umiejętności" : `Wybierz ${d.ile} umiejętności` }),
-      ...d.z.map((n) => el("label", { className: "ptak" }, el("input", { type: "checkbox", value: n, checked: dobrane.includes(n), disabled: !!w || !online || (!dobrane.includes(n) && dobrane.length >= d.ile) }), n)))] : []));
+    return el("div", { className: "opcja" + (on ? " on" : w ? " szara" : "") }, b, ...(w && on ? [dodano(w)] : d && on ? [el("fieldset", { className: "dobierz" }, el("legend", { textContent: `Wybierz ${d.ile} umiejętności` }),
+      ...d.z.map((n) => el("label", { className: "ptak" }, el("input", { type: "checkbox", value: n, checked: dobrane.includes(n), disabled: !online || (!dobrane.includes(n) && dobrane.length >= d.ile) }), n)))] : []));
   };
   const grupy = [...new Set(opcje.map((o) => o.grupa || ""))];
   $("opcje").replaceChildren(...grupy.flatMap((g) => [...(g ? [el("h3", { textContent: g })] : []), el("div", { className: "opcjeG" }, ...opcje.filter((o) => (o.grupa || "") === g).map(kafel))]));
@@ -290,7 +293,7 @@ function rysujScene() {
   $("wyborBox").hidden = !opcje.length;
   $("potwierdz").hidden = !!w; $("potwierdz").disabled = !online || !o || (!!o.dobierz && dobrane.length !== o.dobierz.ile);
   $("cofnij").hidden = !w; $("cofnij").disabled = !online;
-  $("wyborT").textContent = w ? `Wybrano: ${o ? o.tytul : w.opcja}. Karta postaci jest uzupełniona.` : "";
+  $("wyborT").textContent = w ? `Wybrano: ${o ? o.tytul : w.opcja}.` : "";
 }
 
 function rysuj() {

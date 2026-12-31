@@ -183,12 +183,12 @@ export function dodajDoKarty(karta, { um = [], zd = [], ce = [], historia = [], 
   const k = { ...karta, umiejetnosci: [...(karta.umiejetnosci || [])], zdolnosci: [...(karta.zdolnosci || [])], cechy: [...(karta.cechy || [])] };
   // „Strzelanie 1” z pierwszej wersji strony było tylko wzorem; strzelanie dają dopiero wybory
   k.umiejetnosci = k.umiejetnosci.filter((w) => !(w.a === "Strzelanie 1" && w.b === "efekt do wyboru"));
-  const zapis = { um: [], zd: [], ce: [], historia: [], przed };
+  const zapis = { um: [], zd: [], ce: [], historia: [], przed, nazwy: [] }; // nazwy: umiejętności z poziomem, do pokazania po wyborze
   for (const n of um) {
     const i = k.umiejetnosci.findIndex((w) => umiejetnosc(w.a).rdzen === n), p = i < 0 ? 0 : umiejetnosc(k.umiejetnosci[i].a).poziom;
     if (p === 3) continue;
     if (i < 0) k.umiejetnosci.push({ a: nazwaPoziomu(n, 1), b: "" }); else k.umiejetnosci[i] = { ...k.umiejetnosci[i], a: nazwaPoziomu(n, p + 1) };
-    zapis.um.push(n);
+    zapis.um.push(n); zapis.nazwy.push(nazwaPoziomu(n, p + 1));
   }
   for (const [pole, dzial, nowe] of [["zd", "zdolnosci", zd], ["ce", "cechy", ce]])
     for (const n of nowe) if (jest(k[dzial], n) < 0) { k[dzial].push({ a: duza(n), b: "" }); zapis[pole].push(n); }

@@ -21,7 +21,7 @@ main{flex:999 1 600px;background:var(--oliwka);color:var(--krem);padding:24px}ma
 #scena{display:grid;gap:16px}#scenaTyp{margin:0;opacity:.8}#scenaO{white-space:pre-line;max-width:70ch}#scenaP{font-size:18px}#scena :is(p,b):empty{display:none}
 #opcje,.opcjeG{display:grid;gap:10px}.opcjeG{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}#opcje h3{margin-top:6px}
 .opcja{border:2px solid var(--linia);border-radius:10px;display:flex;flex-direction:column}.opcja>button{flex:1;border:0;border-radius:8px;padding:14px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;white-space:pre-line}.opcja>button b{font-size:18px}.opcja>button:disabled{opacity:1}
-.opcja.on{background:var(--krem);color:var(--ink);border-color:var(--krem)}.opcja.on>button[aria-pressed=true]{background:none}.opcja.szara{opacity:.4}.daje{font-size:15px;border-top:1px solid;padding-top:6px}
+.opcja.on{background:var(--krem);color:var(--ink);border-color:var(--krem)}.opcja.on>button[aria-pressed=true]{background:none}.opcja.szara{opacity:.4}.dodano{margin:0 14px 14px;padding-top:10px;border-top:1px solid;display:grid;gap:2px}
 .dobierz{border:0;margin:0;padding:0 14px 12px}.dobierz legend{padding:0;font-weight:700}#potwierdz{background:var(--zolty);border-color:var(--zolty);color:var(--ink)}#wyborT{align-self:center;font-weight:700}
 #sceny:empty{display:none}#plikB{min-height:0;padding:0;border:0;font-weight:400;text-decoration:underline}
 aside{flex:1 1 340px;background:var(--jasny);padding:24px;display:flex;flex-direction:column;gap:22px}
