@@ -135,3 +135,23 @@ export function odmiana(n, jeden, kilka, wiele) {
   const d = n % 10, s = n % 100;
   return d >= 2 && d <= 4 && (s < 12 || s > 14) ? kilka : wiele;
 }
+
+// Notatki: jedna zmiana między dwoma tekstami i łączenie zmian dwóch osób.
+export function zmianaTekstu(a, b) {
+  let od = 0, k = 0;
+  const m = Math.min(a.length, b.length);
+  while (od < m && a[od] === b[od]) od++;
+  while (k < m - od && a[a.length - 1 - k] === b[b.length - 1 - k]) k++;
+  return { od, usun: a.length - od - k, tekst: b.slice(od, b.length - k) };
+}
+// Nakłada zmianę baza→moje na tekst „ich”. Gdy obie osoby zmieniły to samo miejsce, zostają oba dopiski.
+export function polacz(baza, moje, ich) {
+  if (moje === baza || moje === ich) return ich;
+  if (ich === baza) return moje;
+  const m = zmianaTekstu(baza, moje), i = zmianaTekstu(baza, ich);
+  const mk = m.od + m.usun, ik = i.od + i.usun, r = i.tekst.length - i.usun;
+  if (mk < i.od || (mk === i.od && m.usun)) return ich.slice(0, m.od) + m.tekst + ich.slice(mk);
+  if (m.od >= ik) return ich.slice(0, m.od + r) + m.tekst + ich.slice(mk + r);
+  const od = Math.min(m.od, i.od), kon = Math.max(mk, ik);
+  return baza.slice(0, od) + i.tekst + m.tekst + baza.slice(kon);
+}

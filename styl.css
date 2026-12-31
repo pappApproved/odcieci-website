@@ -5,7 +5,10 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 header{background:var(--ciemna);color:var(--krem);padding:14px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
 h1{margin:0;font:400 32px/1.1 "Saira Stencil One",Saira,sans-serif}
 h2{margin:0;font-size:26px;line-height:1.1}h3{margin:0;font-size:19px}p{margin:0}
-#obecni{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600}
+#obecni{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600}.osoba{display:flex;align-items:center;gap:10px}
+.osoba button[aria-expanded=true]{background:var(--krem);color:var(--ink)}
+#notatki{display:flex;flex-wrap:wrap;background:var(--jasny)}#notatki section{flex:1 1 340px;padding:16px 24px 20px;display:grid;gap:10px}#notatki .rzad{align-items:center;gap:12px}#notatki button{border-color:var(--oliwka)}#notatki textarea{height:240px;resize:vertical}#notatki :focus-visible{outline-color:var(--rdza)}
+#notatki section:not([hidden])~section{border-left:2px solid var(--piach)}#notatki:has(section:not([hidden])){border-bottom:3px solid var(--ciemna)}
 #obecni span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#d6dad3}
 #obecni .nie{opacity:.7}#obecni .nie::before{background:none;box-shadow:inset 0 0 0 2px #d6dad3}
 #info{padding:14px 24px;background:var(--zolty);font-weight:600}
@@ -81,4 +84,4 @@ aside{position:relative;flex:0 0 clamp(300px,var(--szer,340px),100% - 560px)}
 #uchwyt:hover::before,#uchwyt:focus-visible::before,#uchwyt.ciagnie::before{background:var(--rdza)}
 }
 @media(prefers-reduced-motion:reduce){#karta.nowa{animation:none}#ps{transition:none}}
-@media(max-width:420px){.para button{padding:6px 8px;font-size:15px}header,main,aside{padding-left:16px;padding-right:16px}}
+@media(max-width:420px){.para button{padding:6px 8px;font-size:15px}header,main,aside,#notatki section{padding-left:16px;padding-right:16px}}

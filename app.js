@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana } from "./gra.js";
+import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
 const config = {
@@ -19,6 +19,8 @@ const KARTA_START = {
   historia: "Kiedy Fobis miał dwadzieścia lat, jego ojciec poważnie zachorował. Leczenie kosztowało więcej, niż rodzina mogła zapłacić. Fobis zaciągnął się do armii, żeby zarobić na leki i terapię."
 };
 const DZIALY = [["umiejetnosci", "Umiejętności", "Efekt na talię"], ["sprzet", "Sprzęt", "Opis"], ["rany", "Rany", "Opis"], ["zdolnosci", "Zdolności", "Opis"], ["cechy", "Cechy", "Opis"]];
+
+const OSOBY = ["Popcok", "Fobis"];
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, dane = {}, ...dzieci) => { const e = Object.assign(document.createElement(tag), dane); e.append(...dzieci); return e; };
@@ -49,8 +51,11 @@ function start() {
   onValue(query(stol("kopie"), limitToLast(1)), (s) => { kopia = null; s.forEach((k) => { kopia = k.val(); }); rysujKarte(); }, blad);
   onValue(stol("obecni"), (s) => {
     const o = s.val() || {};
-    $("obecni").replaceChildren(...["Popcok", "Fobis"].map((k) => el("span", { className: o[k] ? "" : "nie", textContent: k + (o[k] ? " połączony" : " niepołączony") })));
+    for (const k of OSOBY) Object.assign($("ob-" + k), { className: o[k] ? "" : "nie", textContent: k + (o[k] ? " połączony" : " niepołączony") });
   }, blad);
+
+  const notatniki = OSOBY.map((k) => notatnik(k, stol("notatki/" + k), blad));
+  addEventListener("beforeunload", (e) => { if (notatniki.some((n) => n.niezapisane())) e.preventDefault(); });
 
   let wpis = null;
   function zglos() {
@@ -58,7 +63,7 @@ function start() {
     wpis = push(stol("obecni/" + ja));
     onDisconnect(wpis).remove().then(() => set(wpis, true)).catch(blad);
   }
-  onValue(ref(db, ".info/connected"), (s) => { online = s.val() === true; zglos(); rysuj(); });
+  onValue(ref(db, ".info/connected"), (s) => { online = s.val() === true; zglos(); rysuj(); for (const n of notatniki) n.zapisz(); });
 
   $("kto").addEventListener("submit", (e) => { e.preventDefault(); ja = e.submitter.value; pamiec.set("odcieci-kto", ja); zglos(); rysuj(); });
   document.addEventListener("click", (e) => {
@@ -93,6 +98,48 @@ function start() {
     $("pytanie").showModal();
   };
   $("pytanie").onclose = () => { if ($("pytanie").returnValue === "tak") podmien(wybrana.karta, wybrana.karma).catch(blad); };
+}
+
+// Notatnik jednej osoby. Zapisuje się sam, a gdy piszą dwie osoby naraz, zmiany obu są łączone.
+function notatnik(k, miejsce, blad) {
+  const pole = $("nx-" + k), przycisk = $("nb-" + k), panel = $("n-" + k);
+  let baza = null, zdalne = "", wyslane = null, czas = 0;
+  const niezapisane = () => baza !== null && (wyslane !== null || pole.value !== baza);
+  const stan = () => { $("ns-" + k).textContent = !niezapisane() ? (pole.value ? "Zapisano" : "") : online ? "Zapisuję…" : "Brak połączenia. Zapiszę po powrocie."; };
+  // Przejmuje tekst z bazy: to, co dopisano tu po „odKad”, zostaje. Kursor nie skacze.
+  const przejmij = (odKad) => {
+    const nowy = polacz(odKad, pole.value, zdalne);
+    baza = zdalne;
+    if (nowy !== pole.value) {
+      const z = zmianaTekstu(pole.value, nowy), gora = pole.scrollTop;
+      const poz = (p) => p <= z.od ? p : p >= z.od + z.usun ? p - z.usun + z.tekst.length : z.od;
+      const a = poz(pole.selectionStart), b = poz(pole.selectionEnd);
+      pole.value = nowy; pole.scrollTop = gora;
+      if (document.activeElement === pole) pole.setSelectionRange(a, b);
+    }
+    stan();
+  };
+  const zapisz = () => {
+    clearTimeout(czas);
+    if (baza !== null && online && wyslane === null && pole.value !== baza) {
+      const b = baza, t = wyslane = pole.value;
+      runTransaction(miejsce, (w) => polacz(b, t, w || ""), { applyLocally: false })
+        .then((w) => { wyslane = null; zdalne = w.snapshot.val() || ""; przejmij(t); zapisz(); },
+          (e) => { wyslane = null; przejmij(b); if (online) blad(e); });
+    }
+    stan();
+  };
+  onValue(miejsce, (s) => {
+    zdalne = s.val() || "";
+    przycisk.hidden = false;
+    if (wyslane === null) przejmij(baza ?? "");
+  }, blad);
+  pole.oninput = () => { clearTimeout(czas); czas = setTimeout(zapisz, 400); stan(); };
+  pole.onblur = zapisz;
+  const pokaz = (tak) => { panel.hidden = !tak; przycisk.ariaExpanded = String(tak); (tak ? pole : przycisk).focus(); if (!tak) zapisz(); };
+  przycisk.onclick = () => pokaz(panel.hidden);
+  $("nz-" + k).onclick = () => pokaz(false);
+  return { zapisz, niezapisane };
 }
 
 // Szerokość karty postaci: osobna na każdym urządzeniu, nie idzie do bazy.
