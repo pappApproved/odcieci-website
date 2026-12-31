@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, get, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz } from "./gra.js";
+import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, szansaKarma, sukces, odmiana, zmianaTekstu, polacz, potwierdzWybor, cofnijWybor, wyrownajWybory } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
 const config = {
@@ -15,7 +15,6 @@ const config = {
 
 const KARTA_START = {
   imie: "Fobis", dane: "20 lat, USA, szeregowy",
-  umiejetnosci: [{ a: "Strzelanie 1", b: "efekt do wyboru" }],
   historia: "Kiedy Fobis miał dwadzieścia lat, jego ojciec poważnie zachorował. Leczenie kosztowało więcej, niż rodzina mogła zapłacić. Fobis zaciągnął się do armii, żeby zarobić na leki i terapię."
 };
 const DZIALY = [["umiejetnosci", "Umiejętności", "Efekt na talię"], ["zdolnosci", "Zdolności", "Opis"], ["cechy", "Cechy", "Opis"], ["sprzet", "Sprzęt", "Opis"], ["rany", "Rany", "Opis"], ["inne", "Inne", "Opis"]];
@@ -36,6 +35,7 @@ const klucz = /^[A-Za-z0-9_-]{20,}$/.test(zLinku) ? zLinku : pamiec.get("odcieci
 const sesja = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* tryb prywatny */ } } };
 let ja = sesja.get("odcieci-kto") === "Fobis" ? "Fobis" : null;
 let sprawdzam = false, sceny = [], otwarta = null; // otwarta: rozwinięta kategoria scen
+let zaznaczone = {}, ostatniaScena = null; // opcja zaznaczona na tym urządzeniu, jeszcze niepotwierdzona
 let gra = null, karta = null, kopia = null, online = false, ostatni = null, edycja = null;
 
 addEventListener("hashchange", () => location.reload());
@@ -51,7 +51,7 @@ function start() {
 
   budujPrzyciski();
   onValue(stol("gra"), (s) => { gra = uzupelnij(s.val()); rysuj(); }, blad);
-  onValue(stol("karta"), (s) => { karta = s.val() || KARTA_START; rysujKarte(); rysuj(); }, blad);
+  onValue(stol("karta"), (s) => { karta = s.val() || KARTA_START; if (edycja) { const e = wyrownajWybory(edycja, karta); if (e !== edycja) { edycja = e; rysujEdycje(); } } rysujKarte(); rysuj(); }, blad);
   onValue(query(stol("kopie"), limitToLast(1)), (s) => { kopia = null; s.forEach((k) => { kopia = k.val(); }); rysujKarte(); }, blad);
   onValue(stol("obecni"), (s) => {
     const o = s.val() || {};
@@ -131,7 +131,15 @@ function start() {
     rysujSceny(); rysuj();
     $("kategorie").querySelector(`[data-p="${CSS.escape(p)}"]`).focus();
   };
-  $("sceny").onclick = (e) => { const b = e.target.closest("button"); if (b) ruch("scena", b.dataset.s, b.textContent); };
+  $("sceny").onclick = (e) => { const b = e.target.closest("button"); if (b) ruch("scena", sceny.flatMap((p) => Object.values(p.sceny || {})).find((s) => s.id === b.dataset.s)); };
+  $("opcje").onclick = (e) => { const b = e.target.closest("button"); if (b && zaznaczone.opcja !== b.dataset.o) { zaznaczone = { ...zaznaczone, opcja: b.dataset.o, dobrane: [] }; rysujScene(); } };
+  $("opcje").onchange = (e) => {
+    const n = e.target.value, d = zaznaczone.dobrane;
+    zaznaczone = { ...zaznaczone, dobrane: e.target.checked ? [...d, n] : d.filter((x) => x !== n) };
+    rysujScene();
+  };
+  $("potwierdz").onclick = () => { const s = gra.scena, z = zaznaczone; $("potwierdz").disabled = true; zmienKarte((k) => potwierdzWybor(k, s, z.opcja, z.dobrane)); };
+  $("cofnij").onclick = () => { const id = gra.scena.id; zmienKarte((k) => cofnijWybor(k, id)); };
   $("nazwa").onchange = () => ruch("nazwa", $("nazwa").value).then(rysuj);
   $("nazwa").onkeydown = (e) => { if (e.key === "Enter") $("nazwa").blur(); };
   $("ciagnij").onclick = () => ruch("ciagnij", gra.nr, ja);
@@ -146,10 +154,17 @@ function start() {
     else podmien(nowa).then(koniec).catch(blad);
   });
 
+  const kopiaKarty = (k) => ({ data: new Date().toLocaleString("sv-SE"), utworzono: serverTimestamp(), kto: ja, karma: gra.karma, karta: porzadek(k) });
+  // Wybór w scenie: transakcja, więc z dwóch potwierdzeń naraz liczy się tylko pierwsze.
+  const zmienKarte = (zmiana) => {
+    let przed;
+    return runTransaction(stol("karta"), (k) => { przed = k || KARTA_START; const n = zmiana(przed); return n && porzadek(n); }, { applyLocally: false })
+      .then((w) => w.committed && set(push(stol("kopie")), kopiaKarty(przed))).catch(blad).then(() => { ostatniaScena = null; rysujScene(); });
+  };
   // Zmiana karty i kopia poprzedniej wersji (z karmą, bez talii) zapisują się razem albo wcale.
   const podmien = (nowa, karma) => update(ref(db, `stoly/${klucz}`), {
     karta: porzadek(nowa),
-    ["kopie/" + push(stol("kopie")).key]: { data: new Date().toLocaleString("sv-SE"), utworzono: serverTimestamp(), kto: ja, karma: gra.karma, karta: porzadek(karta) },
+    ["kopie/" + push(stol("kopie")).key]: kopiaKarty(karta),
     ...(karma === undefined ? {} : { "gra/karma": karma })
   });
   let wybrana = null;
@@ -226,6 +241,7 @@ function notatnik(k, miejsce, blad) {
 function porzadek(k) {
   const w = { imie: k.imie || "", dane: k.dane || "", historia: k.historia || "" };
   for (const [id] of DZIALY) w[id] = (k[id] || []).map(({ a, b }) => ({ a, b: b || "" }));
+  w.wybory = k.wybory || null;
   return w;
 }
 
@@ -248,6 +264,35 @@ function rysujSceny() {
   $("sceny").replaceChildren(...Object.values(sceny.find((p) => p.id === otwarta)?.sceny || {}).map((x) => b({ s: x.id }, x.tytul)));
 }
 
+const TYPY = { opisowa: "Scena opisowa", wybor: "Scena z wyborem", test: "Scena z testem" };
+function rysujScene() {
+  const s = gra?.scena;
+  if (!s || !karta) return;
+  if (zaznaczone.id !== s.id) zaznaczone = { id: s.id, opcja: null, dobrane: [] };
+  const w = karta.wybory?.[s.id], stan = JSON.stringify([s, w, zaznaczone, online, ja]);
+  if (stan === ostatniaScena) return; // bez zmian: nie ruszamy przycisków, żeby nie gubić miejsca na klawiaturze
+  ostatniaScena = stan;
+  const wybrana = w ? w.opcja : zaznaczone.opcja, dobrane = w ? w.dobrane || [] : zaznaczone.dobrane;
+  $("scenaTyp").textContent = TYPY[s.typ] || TYPY.opisowa;
+  $("scenaT").textContent = s.tytul; $("scenaO").textContent = s.opis || ""; $("scenaP").textContent = s.pytanie || "";
+  const opcje = s.typ === "wybor" ? s.opcje || [] : [], aktywne = document.activeElement, fokus = $("opcje").contains(aktywne) && (aktywne.value || aktywne.dataset.o);
+  const kafel = (o) => {
+    const on = o.id === wybrana, d = o.dobierz, daje = [...(o.um || []), ...(d ? [`${d.ile} z: ${d.z.join(", ")}`] : []), ...(o.zd || []), ...(o.ce || [])].join(", ");
+    const b = el("button", { type: "button", disabled: !!w || !online, ariaPressed: String(on) }, el("b", { textContent: o.tytul }), el("span", { textContent: o.opis }), el("span", { className: "daje mg", textContent: "Daje: " + daje }));
+    b.dataset.o = o.id;
+    return el("div", { className: "opcja" + (on ? " on" : w ? " szara" : "") }, b, ...(d && on ? [el("fieldset", { className: "dobierz" }, el("legend", { textContent: w ? "Wybrane umiejętności" : `Wybierz ${d.ile} umiejętności` }),
+      ...d.z.map((n) => el("label", { className: "ptak" }, el("input", { type: "checkbox", value: n, checked: dobrane.includes(n), disabled: !!w || !online || (!dobrane.includes(n) && dobrane.length >= d.ile) }), n)))] : []));
+  };
+  const grupy = [...new Set(opcje.map((o) => o.grupa || ""))];
+  $("opcje").replaceChildren(...grupy.flatMap((g) => [...(g ? [el("h3", { textContent: g })] : []), el("div", { className: "opcjeG" }, ...opcje.filter((o) => (o.grupa || "") === g).map(kafel))]));
+  if (fokus) [...$("opcje").querySelectorAll("button,input")].find((x) => (x.value || x.dataset.o) === fokus)?.focus();
+  const o = opcje.find((x) => x.id === wybrana);
+  $("wyborBox").hidden = !opcje.length;
+  $("potwierdz").hidden = !!w; $("potwierdz").disabled = !online || !o || (!!o.dobierz && dobrane.length !== o.dobierz.ile);
+  $("cofnij").hidden = !w; $("cofnij").disabled = !online;
+  $("wyborT").textContent = w ? `Wybrano: ${o ? o.tytul : w.opcja}. Karta postaci jest uzupełniona.` : "";
+}
+
 function rysuj() {
   const gotowe = gra && karta;
   document.body.classList.toggle("gosc", !ja);
@@ -258,8 +303,8 @@ function rysuj() {
   if (gotowe) info(online ? "" : "Brak połączenia. Czekam na powrót internetu…");
   if (!gotowe) return;
   const g = gra, o = opis(g);
-  $("test").hidden = !!g.scena; $("scena").hidden = !g.scena;
-  $("scenaT").textContent = g.scena?.tytul || "";
+  $("test").hidden = !!g.scena && g.scena.typ !== "test"; $("scena").hidden = !g.scena;
+  rysujScene();
   $("testT").textContent = g.nazwa || "Test";
   $("pTest").ariaPressed = String(!g.scena);
   for (const b of $("kategorie").children) {

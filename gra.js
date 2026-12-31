@@ -20,7 +20,7 @@ export const sukces = (k) => k === "ws" || k === "s" || k === "ks";
 // celF to liczba Porażek do przegranej: każdy nowy test zaczyna od trzech
 const czysty = { celF: 3, ms: 0, mf: 0, conv: 0, s: 0, f: 0, xs: 0, xf: 0, karta: null, przed: null, bok: [], log: [] };
 // tajny, tajneS i tajneF ukrywają przed Fobisem talię i oba limity; nowy test ich nie zmienia, żeby nic się nie odkryło
-// scena to { id, tytul } tego, co widać zamiast testu; null oznacza test
+// scena to { id, tytul, typ, opis, … } tego, co widać zamiast testu; null oznacza test
 export const START = { scena: null, nazwa: "", trud: 1, zloz: 0, wlasny: false, wiele: false, cel: 2, tajny: false, tajneS: false, tajneF: false, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
 
 // Baza usuwa puste listy i wartości null, więc przy odczycie je uzupełniamy.
@@ -132,7 +132,7 @@ export const RUCHY = {
   ponow: (g, nr, kto) => g.nr === nr && opis(g).moznaKarma
     ? wyciagnij({ ...doPonowienia(g), karma: g.karma - 1 }, kto) : undefined,
   test: (g) => g.scena ? { ...g, scena: null } : undefined,
-  scena: (g, id, tytul) => g.scena?.id === id && g.scena.tytul === tytul ? undefined : { ...g, scena: { id, tytul } },
+  scena: (g, scena) => ({ ...g, scena }),
   nazwa: (g, t) => ({ ...g, nazwa: t.trim().slice(0, 80) }),
   nowy: (g) => ({ ...g, ...czysty }),
   karma: (g, o) => ({ ...g, karma: Math.max(0, g.karma + o) })
@@ -162,4 +162,75 @@ export function polacz(baza, moje, ich) {
   if (m.od >= ik) return ich.slice(0, m.od + r) + m.tekst + ich.slice(mk + r);
   const od = Math.min(m.od, i.od), kon = Math.max(mk, ik);
   return baza.slice(0, od) + i.tekst + m.tekst + baza.slice(kon);
+}
+
+// Sceny z wyborem: potwierdzona opcja wpisuje się na kartę postaci, a karta pamięta w „wybory”, co dodała.
+// Poziomy umiejętności: strzelanie, świetne strzelanie, mistrzowskie strzelanie.
+function umiejetnosc(nazwa) {
+  const n = nazwa.trim().toLowerCase(), m = n.match(/^(świetn|mistrzowsk)\S*\s+(.+)$/), c = n.match(/^(.+?)\s+([123])$/);
+  return m ? { rdzen: m[2], poziom: m[1] === "świetn" ? 2 : 3 } : c ? { rdzen: c[1], poziom: +c[2] } : { rdzen: n, poziom: 1 };
+}
+function nazwaPoziomu(rdzen, poziom) {
+  const slowo = rdzen.split(" ")[0], rodzaj = /^(ciężki|podsłuch)$/.test(slowo) ? 0 : /(a|ść|ń)$/.test(slowo) ? 1 : 2;
+  const n = ["", ["świetny ", "świetna ", "świetne "][rodzaj], ["mistrzowski ", "mistrzowska ", "mistrzowskie "][rodzaj]][poziom - 1] + rdzen;
+  return n[0].toUpperCase() + n.slice(1);
+}
+const jest = (lista, a) => lista.findIndex((w) => w.a.trim().toLowerCase() === a.toLowerCase());
+const duza = (t) => t[0].toUpperCase() + t.slice(1);
+
+// Dopisuje na kartę to, co daje wybór. Zwraca kartę i zapis tego, co naprawdę się zmieniło.
+export function dodajDoKarty(karta, { um = [], zd = [], ce = [], historia = [], przed = "" }) {
+  const k = { ...karta, umiejetnosci: [...(karta.umiejetnosci || [])], zdolnosci: [...(karta.zdolnosci || [])], cechy: [...(karta.cechy || [])] };
+  // „Strzelanie 1” z pierwszej wersji strony było tylko wzorem; strzelanie dają dopiero wybory
+  k.umiejetnosci = k.umiejetnosci.filter((w) => !(w.a === "Strzelanie 1" && w.b === "efekt do wyboru"));
+  const zapis = { um: [], zd: [], ce: [], historia: [], przed };
+  for (const n of um) {
+    const i = k.umiejetnosci.findIndex((w) => umiejetnosc(w.a).rdzen === n), p = i < 0 ? 0 : umiejetnosc(k.umiejetnosci[i].a).poziom;
+    if (p === 3) continue;
+    if (i < 0) k.umiejetnosci.push({ a: nazwaPoziomu(n, 1), b: "" }); else k.umiejetnosci[i] = { ...k.umiejetnosci[i], a: nazwaPoziomu(n, p + 1) };
+    zapis.um.push(n);
+  }
+  for (const [pole, dzial, nowe] of [["zd", "zdolnosci", zd], ["ce", "cechy", ce]])
+    for (const n of nowe) if (jest(k[dzial], n) < 0) { k[dzial].push({ a: duza(n), b: "" }); zapis[pole].push(n); }
+  let h = karta.historia || "";
+  for (const t of historia) {
+    if (h.includes(t)) continue;
+    const i = przed ? h.indexOf(przed) : -1;
+    h = i < 0 ? [h.trim(), t].filter(Boolean).join("\n\n") : h.slice(0, i) + t + "\n\n" + h.slice(i);
+    zapis.historia.push(t);
+  }
+  return { karta: { ...k, historia: h }, zapis };
+}
+
+export function potwierdzWybor(karta, scena, idOpcji, dobrane = []) {
+  const o = scena.opcje?.find((x) => x.id === idOpcji), z = o?.dobierz;
+  if (!o || karta.wybory?.[scena.id]) return undefined;
+  const wziete = z ? z.z.filter((n) => dobrane.includes(n)) : [];
+  if (z && wziete.length !== z.ile) return undefined;
+  const w = dodajDoKarty(karta, { ...o, um: [...(o.um || []), ...wziete], historia: [scena.historia, o.historia].filter(Boolean), przed: scena.przed });
+  return { ...w.karta, wybory: { ...karta.wybory, [scena.id]: { opcja: o.id, dobrane: wziete, ...w.zapis } } };
+}
+
+export function cofnijWybor(karta, idSceny) {
+  const { [idSceny]: w, ...wybory } = karta.wybory || {};
+  if (!w) return undefined;
+  const k = { ...karta, wybory, umiejetnosci: [...(karta.umiejetnosci || [])], zdolnosci: [...(karta.zdolnosci || [])], cechy: [...(karta.cechy || [])] };
+  for (const n of w.um || []) {
+    const i = k.umiejetnosci.findIndex((x) => umiejetnosc(x.a).rdzen === n);
+    if (i < 0) continue;
+    const p = umiejetnosc(k.umiejetnosci[i].a).poziom;
+    if (p === 1) k.umiejetnosci.splice(i, 1); else k.umiejetnosci[i] = { ...k.umiejetnosci[i], a: nazwaPoziomu(n, p - 1) };
+  }
+  for (const [pole, dzial] of [["zd", "zdolnosci"], ["ce", "cechy"]])
+    for (const n of w[pole] || []) { const i = jest(k[dzial], n); if (i >= 0) k[dzial].splice(i, 1); }
+  k.historia = (w.historia || []).reduce((h, t) => h.replace(t, () => ""), karta.historia || "").replace(/\n{3,}/g, "\n\n").trim();
+  return k;
+}
+
+// Ktoś potwierdził albo cofnął wybór, gdy karta jest właśnie edytowana: ta sama zmiana trafia do edytowanej wersji.
+export function wyrownajWybory(edytowana, karta) {
+  let k = edytowana;
+  for (const id of Object.keys(k.wybory || {})) if (!karta.wybory?.[id]) k = cofnijWybor(k, id);
+  for (const [id, w] of Object.entries(karta.wybory || {})) if (!k.wybory?.[id]) k = { ...dodajDoKarty(k, w).karta, wybory: { ...k.wybory, [id]: w } };
+  return k;
 }

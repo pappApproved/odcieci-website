@@ -52,7 +52,14 @@
         <button type="button" id="plikB">Wczytaj listę scen z pliku</button><input type="file" id="plik" accept=".json" hidden>
       </div>
     </section>
-    <section id="scena" aria-live="polite" hidden><h2 id="scenaT"></h2></section>
+    <section id="scena" hidden>
+      <span id="scenaTyp" class="et mg"></span>
+      <h2 id="scenaT" aria-live="polite"></h2>
+      <p id="scenaO"></p>
+      <b id="scenaP"></b>
+      <div id="opcje"></div>
+      <div class="rzad akcje" id="wyborBox"><button type="button" id="potwierdz">Potwierdź wybór</button><button type="button" id="cofnij" class="mg">Cofnij wybór</button><p id="wyborT" role="status"></p></div>
+    </section>
     <div id="test">
     <div class="tytul"><h2 id="testT">Test</h2><div class="rzad mg" id="tryb" role="group" aria-label="Test standardowy czy niestandardowy"></div><label class="ptak mg"><input type="checkbox" data-u="tajny" aria-label="Tajny test: Fobis nie widzi talii ani szansy na Sukces">Tajny</label></div>
     <div class="grupy mg">
