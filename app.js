@@ -73,7 +73,10 @@ function start() {
     try { await get(ref(db, `popcok/${klucz}/${h}`)); return true; }
     catch (e) { if (/permission/i.test(e.code + e.message)) return false; throw e; }
   };
-  const wejdz = (k, h = "") => { ja = k; sesja.set("odcieci-kto", k); sesja.set("odcieci-haslo", h); $("haslo").value = ""; zglos(); rysuj(); };
+  const wejdz = (k, h = "") => { ja = k; sesja.set("odcieci-kto", k); sesja.set("odcieci-haslo", h); $("haslo").value = ""; zglos(); rysuj();
+    // Tajne notatki leżą w części bazy, której bez hasła nie da się odczytać.
+    if (k === "Popcok") notatniki.push(notatnik("Tajne", ref(db, `popcok/${klucz}/${h}/notatki`), blad));
+  };
   const logowanie = (tak) => { $("wybor").hidden = tak; $("logowanie").hidden = !tak; $("haslo").value = $("hasloT").textContent = ""; if (tak) $("haslo").focus(); };
   $("wybor").onclick = (e) => { const k = e.target.value; if (k === "Fobis") wejdz(k); else if (k === "Popcok") logowanie(true); };
   $("wroc").onclick = () => logowanie(false);
@@ -128,7 +131,7 @@ function start() {
   $("pytanie").onclose = () => { if ($("pytanie").returnValue === "tak") podmien(wybrana.karta, wybrana.karma).catch(blad); };
 }
 
-// Notatnik jednej osoby. Zapisuje się sam, a gdy piszą dwie osoby naraz, zmiany obu są łączone.
+// Jeden notatnik. Zapisuje się sam, a gdy piszą dwie osoby naraz, zmiany obu są łączone.
 function notatnik(k, miejsce, blad) {
   const pole = $("nx-" + k), przycisk = $("nb-" + k), panel = $("n-" + k);
   let baza = null, zdalne = "", wyslane = null, czas = 0;

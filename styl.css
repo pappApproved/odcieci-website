@@ -5,7 +5,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 header{background:var(--ciemna);color:var(--krem);padding:14px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
 h1{margin:0;font:400 32px/1.1 "Saira Stencil One",Saira,sans-serif}
 h2{margin:0;font-size:26px;line-height:1.1}h3{margin:0;font-size:19px}p{margin:0}
-#obecni{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600}.osoba{display:flex;align-items:center;gap:10px}
+#obecni{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600}.osoba{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .gosc .osoba button{display:none}#logowanie{display:grid;gap:12px}#hasloT{color:var(--rdza);font-weight:600}#hasloT:empty{display:none}
 .osoba button[aria-expanded=true]{background:var(--krem);color:var(--ink)}
 #notatki{display:flex;flex-wrap:wrap;background:var(--jasny)}#notatki section{flex:1 1 340px;padding:16px 24px 20px;display:grid;gap:10px}#notatki .rzad{align-items:center;gap:12px}#notatki button{border-color:var(--oliwka)}#notatki textarea{height:240px;resize:vertical}#notatki :focus-visible{outline-color:var(--rdza)}
