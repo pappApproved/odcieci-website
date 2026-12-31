@@ -1,0 +1,62 @@
+:root{color-scheme:light;--piach:#ead9b0;--jasny:#f4e8c8;--ink:#26261a;--oliwka:#4b5332;--ciemna:#2f3a2c;--krem:#f6efd8;--linia:#d8cfa9;--rdza:#96300f;--blacha:#e9ece6;--zolty:#f3c552}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--piach);color:var(--ink);font:16px/1.45 Saira,system-ui,sans-serif}
+header{background:var(--ciemna);color:var(--krem);padding:14px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+h1{margin:0;font:400 32px/1.1 "Saira Stencil One",Saira,sans-serif}
+h2{margin:0;font-size:26px;line-height:1.1}h3{margin:0;font-size:19px}p{margin:0}
+#obecni{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600}
+#obecni span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#d6dad3}
+#obecni .nie{opacity:.7}#obecni .nie::before{background:none;box-shadow:inset 0 0 0 2px #d6dad3}
+#info{padding:14px 24px;background:var(--zolty);font-weight:600}
+#kto{padding:48px 24px;display:grid;gap:16px;justify-content:center}
+#gra{flex:1;display:flex;flex-wrap:wrap}
+main{flex:999 1 600px;background:var(--oliwka);color:var(--krem);padding:24px;display:flex;flex-direction:column;gap:20px}
+aside{flex:1 1 340px;background:var(--jasny);padding:24px;display:flex;flex-direction:column;gap:22px}
+button{min-height:44px;padding:8px 14px;border:2px solid var(--linia);border-radius:8px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+aside button,#kto button{border-color:var(--oliwka)}
+button[aria-pressed=true]{background:var(--krem);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--zolty);outline-offset:2px}aside :focus-visible,#kto :focus-visible{outline-color:var(--rdza)}
+.grupy{display:flex;flex-wrap:wrap;gap:16px 28px}.et{display:block;font-size:15px;margin-bottom:6px}
+.rzad{display:flex;flex-wrap:wrap;gap:6px}.akcje{gap:10px}
+.kw{width:44px;padding:0;font-size:22px;flex:none}
+#wlasnaLista{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 28px}
+#wlasnaLista div{display:flex;align-items:center;gap:8px}#wlasnaLista span{flex:1}#wlasnaLista b{width:28px;text-align:center}
+#pasek{display:flex;height:40px;margin-top:6px;border-radius:8px;overflow:hidden;font-weight:700;font-size:15px;line-height:40px;white-space:nowrap;background:var(--rdza)}
+#ps{background:var(--blacha);color:var(--ink);transition:width .25s}#pp{flex:1;text-align:right;color:#fff}
+#ps:not(:empty){padding-left:12px}#pp:not(:empty){padding-right:12px}
+.stol{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:center}
+.karty{display:flex;gap:20px}
+.tyl{width:146px;height:232px;border-radius:14px;background:var(--ciemna);border:6px solid var(--blacha);box-shadow:5px 5px 0 #1f271d,10px 10px 0 #b4b9b1;display:grid;place-items:center}
+#karta{width:172px;height:244px;border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;border:3px dashed var(--linia)}
+#karta svg{display:none}#karta>div{margin-top:auto}
+#karta.tak{background:var(--blacha);color:var(--ink);border:4px solid var(--krem)}#karta.nie{background:var(--rdza);color:#fff;border:4px solid var(--krem)}
+#karta.tak .calyA,#karta.nie .cietyA{display:block}
+#karta.nowa{animation:odkryj .45s ease-out}
+@keyframes odkryj{from{transform:translateX(-120px) rotateY(90deg)}}
+#karta strong,#karta span{display:block}#karta strong{font-size:24px;line-height:1.08;margin-bottom:8px}#karta span{font-size:15px;line-height:1.3}
+.obok{flex:1 1 240px;display:flex;flex-direction:column;gap:14px}
+#licznik{display:grid;gap:10px}.lic{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#licznik .lic>b:first-child{width:84px}#cel{min-width:20px;text-align:center}
+.kolka,.kwadraty{display:flex;flex-wrap:wrap;gap:8px}.kolka i,.kwadraty i{width:24px;height:24px;border:3px solid var(--blacha);border-radius:50%}.kolka .on{background:var(--blacha)}
+.kwadraty i{border-color:#ffb596;border-radius:5px}.kwadraty .on{background:#c9461c}
+#status{font-weight:700;font-size:18px}
+.akcje button{min-height:56px;padding:10px 18px;border-radius:10px;font-weight:700}
+#ciagnij{background:var(--zolty);border-color:var(--zolty);color:var(--ink);font-size:20px;padding:10px 24px}#ponow{border-color:var(--zolty)}
+#log{border-top:1px solid #7d8560;padding-top:12px}
+.glowa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#karma{font-size:30px;line-height:1;min-width:32px;text-align:center}
+.blaszka{position:relative;border-radius:56px;padding:20px 24px 20px 68px;background:#d6dad3;border:5px solid #8b9188;overflow-wrap:anywhere}
+.blaszka::before{content:"";position:absolute;left:24px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--oliwka)}
+.blaszka b{display:block;font:400 34px/1.05 "Saira Stencil One",Saira,sans-serif}.blaszka span{font-weight:600}
+#arkusz,#edycja{display:grid;gap:22px;overflow-wrap:anywhere}#arkusz h3,#edycja h3{margin-bottom:6px}
+.wiersz{border-top:1px solid #b8a26c;padding:8px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}.wiersz span,.pusto{color:#5b553c}
+.pusto{border-top:1px solid #b8a26c;padding:8px 0}
+summary{cursor:pointer;min-height:44px;font-size:19px;font-weight:700}details p{white-space:pre-line}
+input,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--oliwka);border-radius:8px;background:#fffaf0;color:var(--ink);font:inherit}
+textarea{min-height:140px;display:block}label{display:block;font-weight:600}
+.poz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+.zapisz{background:var(--oliwka);color:var(--krem)}
+@media(prefers-reduced-motion:reduce){#karta.nowa{animation:none}#ps{transition:none}}
+@media(max-width:420px){header,main,aside{padding-left:16px;padding-right:16px}}
