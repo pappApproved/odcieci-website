@@ -301,6 +301,13 @@ function rysujScene() {
   $("scenaTyp").textContent = TYPY[s.typ] || TYPY.opisowa;
   $("scenaT").textContent = s.tytul; $("scenaO").textContent = s.skrot || s.opis || "";
   $("scenaP").textContent = s.pytanie || (ja === "Fobis" && s.typ === "opisowa" ? "Teraz rozmawiasz z Mistrzem Gry. Mów, co robi twoja postać." : "");
+  // Przyciski testów są tylko w scenie z listy Popcoka, Fobis ich nie dostaje.
+  const testy = Object.values(s.testy || {});
+  $("testy").replaceChildren(...(testy.length ? [el("span", { className: "et", textContent: "Otwórz test" }), el("div", { className: "rzad" }, ...testy.map((t) => {
+    const b = el("button", { type: "button", disabled: !online }, t.nazwa, el("span", { textContent: `${TRUDNOSC[t.trud]}, złożoność ${ZLOZONOSC[t.zloz].toLowerCase()}, ${t.cel} ${odmiana(t.cel, "Sukces", "Sukcesy", "Sukcesów")}${t.spec ? ", specjalistyczny" : ""}` }));
+    b.dataset.r = "zeSceny"; b.dataset.v = JSON.stringify(t);
+    return b;
+  }))] : []));
   const opcje = s.typ === "wybor" ? s.opcje || [] : [], aktywne = document.activeElement, fokus = $("opcje").contains(aktywne) && (aktywne.value || aktywne.dataset.o);
   // Co wybór dopisał na kartę: widać to dopiero po potwierdzeniu.
   const dodano = (w, skad = "") => el("div", { className: "dodano" }, el("b", { textContent: "Dodano na kartę postaci" + skad }),

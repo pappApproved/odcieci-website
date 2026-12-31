@@ -132,6 +132,8 @@ export const RUCHY = {
   ciagnij: (g, nr, kto) => g.nr === nr && opis(g).moznaCiagnac ? wyciagnij({ ...g, bok: [] }, kto) : undefined,
   ponow: (g, nr, kto) => g.nr === nr && opis(g).moznaKarma
     ? wyciagnij({ ...doPonowienia(g), karma: g.karma - 1 }, kto) : undefined,
+  // test zapisany przy scenie: nowa talia z gotową trudnością; nazwa dla Fobisa nie zdradza fabuły
+  zeSceny: (g, t) => ({ ...g, ...czysty, scena: null, wlasny: false, trud: t.trud, zloz: t.zloz, wiele: t.cel > 1, cel: Math.max(2, t.cel), nazwa: t.nazwaFobis || "" }),
   test: (g) => g.scena ? { ...g, scena: null } : undefined,
   scena: (g, scena) => ({ ...g, scena }),
   popraw: (g, scena) => g.scena && JSON.stringify(g.scena) !== JSON.stringify(scena) ? { ...g, scena } : undefined,
@@ -219,7 +221,7 @@ export function doDobrania(karta, scena) {
 }
 // Tylko to trafia do Fobisa: bez skrótu dla Popcoka i bez tytułu, który zdradza fabułę.
 // Pola idą alfabetycznie, tak jak oddaje je baza, żeby dało się porównać zapis.
-export function dlaFobisa({ skrot, wstep, tytulFobis, ...s }) {
+export function dlaFobisa({ skrot, testy, wstep, tytulFobis, ...s }) {
   if (s.typ === "wybor" || s.typ === "test") return { ...s, tytul: tytulFobis || s.tytul };
   return { id: s.id, ...(wstep && { opis: wstep }), tytul: tytulFobis || "Rozmowa z Mistrzem Gry", typ: "opisowa" };
 }
