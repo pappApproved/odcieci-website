@@ -29,6 +29,7 @@ const info = (t) => { $("info").textContent = t; $("info").hidden = !t; };
 const zLinku = location.hash.slice(1);
 const klucz = /^[A-Za-z0-9_-]{20,}$/.test(zLinku) ? zLinku : pamiec.get("odcieci-stol");
 let ja = pamiec.get("odcieci-kto");
+if (ja === "Mike") pamiec.set("odcieci-kto", ja = "Popcok"); // dawna nazwa zapamiętana w przeglądarce
 let gra = null, karta = null, kopia = null, online = false, ostatni = null, edycja = null;
 
 addEventListener("hashchange", () => location.reload());
@@ -48,7 +49,7 @@ function start() {
   onValue(query(stol("kopie"), limitToLast(1)), (s) => { kopia = null; s.forEach((k) => { kopia = k.val(); }); rysujKarte(); }, blad);
   onValue(stol("obecni"), (s) => {
     const o = s.val() || {};
-    $("obecni").replaceChildren(...["Mike", "Fobis"].map((k) => el("span", { className: o[k] ? "" : "nie", textContent: k + (o[k] ? " połączony" : " niepołączony") })));
+    $("obecni").replaceChildren(...["Popcok", "Fobis"].map((k) => el("span", { className: o[k] ? "" : "nie", textContent: k + (o[k] ? " połączony" : " niepołączony") })));
   }, blad);
 
   let wpis = null;
