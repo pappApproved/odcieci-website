@@ -45,9 +45,12 @@
 <div id="gra" hidden>
   <main>
     <section id="panel" class="mg" aria-label="Co widać po lewej stronie">
-      <div class="tytul"><div class="rzad"><button type="button" id="pTest">Test</button><button type="button" id="pScena" aria-expanded="false" aria-controls="sceny">Scena</button></div>
+      <div class="tytul"><div class="rzad"><button type="button" id="pTest">Test</button><div class="rzad" id="kategorie"></div></div>
         <label id="nazwaBox">Nazwa testu<input id="nazwa" maxlength="80" placeholder="Test" autocomplete="off"></label></div>
-      <div id="sceny" hidden></div>
+      <div id="scenyBox" hidden>
+        <div class="rzad" id="sceny"></div>
+        <button type="button" id="plikB">Wczytaj listę scen z pliku</button><input type="file" id="plik" accept=".json" hidden>
+      </div>
     </section>
     <section id="scena" aria-live="polite" hidden><h2 id="scenaT"></h2></section>
     <div id="test">

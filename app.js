@@ -35,7 +35,7 @@ const klucz = /^[A-Za-z0-9_-]{20,}$/.test(zLinku) ? zLinku : pamiec.get("odcieci
 // Wybór osoby pamięta tylko otwarta karta przeglądarki. Każde nowe wejście pyta od nowa.
 const sesja = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* tryb prywatny */ } } };
 let ja = sesja.get("odcieci-kto") === "Fobis" ? "Fobis" : null;
-let sprawdzam = false, sceny = [], wyborSceny = false;
+let sprawdzam = false, sceny = [], otwarta = null; // otwarta: rozwinięta kategoria scen
 let gra = null, karta = null, kopia = null, online = false, ostatni = null, edycja = null;
 
 addEventListener("hashchange", () => location.reload());
@@ -81,6 +81,16 @@ function start() {
     if (k === "Popcok") {
       notatniki.push(notatnik("Tajne", ref(db, `popcok/${klucz}/${h}/notatki`), blad));
       onValue(ref(db, `popcok/${klucz}/${h}/sceny`), (s) => { sceny = Object.values(s.val() || {}); rysujSceny(); rysuj(); }, blad);
+      $("plikB").onclick = () => $("plik").click();
+      $("plik").onchange = async () => {
+        const plik = $("plik").files[0];
+        $("plik").value = "";
+        let lista;
+        try { lista = JSON.parse(await plik.text()); } catch { lista = null; }
+        const dobra = (l) => Array.isArray(l) && l.length > 0 && l.every((x) => x && typeof x.id === "string" && typeof x.tytul === "string");
+        if (!dobra(lista) || !lista.every((p) => dobra(p.sceny))) return info("Ten plik nie zawiera listy scen.");
+        set(ref(db, `popcok/${klucz}/${h}/sceny`), lista).then(() => info(""), blad);
+      };
     }
   };
   const logowanie = (tak) => { $("wybor").hidden = tak; $("logowanie").hidden = !tak; $("haslo").value = $("hasloT").textContent = ""; if (tak) $("haslo").focus(); };
@@ -113,8 +123,14 @@ function start() {
     const { u } = e.target.dataset;
     if (u) ruch("ukryj", u, e.target.checked).then(rysuj);
   });
-  $("pTest").onclick = () => { wyborSceny = false; rysuj(); ruch("test"); };
-  $("pScena").onclick = () => { wyborSceny = !wyborSceny; rysuj(); };
+  $("pTest").onclick = () => { otwarta = null; rysujSceny(); rysuj(); ruch("test"); };
+  $("kategorie").onclick = (e) => {
+    const p = e.target.dataset.p;
+    if (!p) return;
+    otwarta = otwarta === p ? null : p;
+    rysujSceny(); rysuj();
+    $("kategorie").querySelector(`[data-p="${CSS.escape(p)}"]`).focus();
+  };
   $("sceny").onclick = (e) => { const b = e.target.closest("button"); if (b) ruch("scena", b.dataset.s, b.textContent); };
   $("nazwa").onchange = () => ruch("nazwa", $("nazwa").value).then(rysuj);
   $("nazwa").onkeydown = (e) => { if (e.key === "Enter") $("nazwa").blur(); };
@@ -225,15 +241,11 @@ function budujPrzyciski() {
   }));
 }
 
+// Panel Popcoka: przycisk każdej kategorii rozwija pod spodem jej sceny.
 function rysujSceny() {
-  const otwarte = [...$("sceny").querySelectorAll("details[open]")].map((d) => d.dataset.p);
-  $("sceny").replaceChildren(...(sceny.length ? sceny.map((p) => {
-    const d = el("details", { open: otwarte.includes(p.id) }, el("summary", { textContent: p.tytul }), el("div", { className: "rzad" }, ...Object.values(p.sceny || {}).map((s) => {
-      const b = el("button", { type: "button", textContent: s.tytul }); b.dataset.s = s.id; return b;
-    })));
-    d.dataset.p = p.id;
-    return d;
-  }) : [el("p", { textContent: "Lista scen jest pusta." })]));
+  const b = (dane, t) => { const x = el("button", { type: "button", textContent: t }); Object.assign(x.dataset, dane); return x; };
+  $("kategorie").replaceChildren(...sceny.map((p) => { const x = b({ p: p.id }, p.tytul); x.setAttribute("aria-controls", "scenyBox"); return x; }));
+  $("sceny").replaceChildren(...Object.values(sceny.find((p) => p.id === otwarta)?.sceny || {}).map((x) => b({ s: x.id }, x.tytul)));
 }
 
 function rysuj() {
@@ -249,8 +261,13 @@ function rysuj() {
   $("test").hidden = !!g.scena; $("scena").hidden = !g.scena;
   $("scenaT").textContent = g.scena?.tytul || "";
   $("testT").textContent = g.nazwa || "Test";
-  $("pTest").ariaPressed = String(!g.scena); $("pScena").ariaPressed = String(!!g.scena);
-  $("pScena").ariaExpanded = String(wyborSceny); $("sceny").hidden = !wyborSceny;
+  $("pTest").ariaPressed = String(!g.scena);
+  for (const b of $("kategorie").children) {
+    const p = sceny.find((x) => x.id === b.dataset.p);
+    b.ariaExpanded = String(p.id === otwarta);
+    b.ariaPressed = String(Object.values(p.sceny || {}).some((x) => x.id === g.scena?.id));
+  }
+  $("scenyBox").hidden = !otwarta && sceny.length > 0; $("plikB").disabled = !online;
   $("nazwaBox").hidden = !!g.scena;
   if (document.activeElement !== $("nazwa")) $("nazwa").value = g.nazwa;
   $("pTest").disabled = $("nazwa").disabled = !online;

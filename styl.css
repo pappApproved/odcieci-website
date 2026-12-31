@@ -17,7 +17,8 @@ h2{margin:0;font-size:26px;line-height:1.1}h3{margin:0;font-size:19px}p{margin:0
 #gra{flex:1;display:flex;flex-wrap:wrap}
 main{flex:999 1 600px;background:var(--oliwka);color:var(--krem);padding:24px}main,#test{display:flex;flex-direction:column;gap:20px}main h2{overflow-wrap:anywhere}
 #panel{display:grid;gap:12px;margin:-24px -24px 0;padding:14px 24px;background:#3b4429;border-bottom:1px solid #7d8560}#nazwaBox{flex:1 1 240px;max-width:460px;display:flex;align-items:center;gap:10px;white-space:nowrap}#nazwaBox input{border-color:var(--linia)}
-#sceny{display:grid;gap:4px 20px;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#sceny>p,#sceny details[open]{grid-column:1/-1}#sceny summary{font-size:17px;padding-top:9px}#sceny .rzad{padding:2px 0 12px}
+#scenyBox{display:grid;gap:12px;justify-items:start}#kategorie [aria-expanded=true]:not([aria-pressed=true]){background:var(--oliwka)}#kategorie button::after{content:" ▾"}#kategorie [aria-expanded=true]::after{content:" ▴"}
+#sceny:empty{display:none}#plikB{min-height:0;padding:0;border:0;font-weight:400;text-decoration:underline}
 aside{flex:1 1 340px;background:var(--jasny);padding:24px;display:flex;flex-direction:column;gap:22px}
 button{min-height:44px;padding:8px 14px;border:2px solid var(--linia);border-radius:8px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
 aside button,#kto button{border-color:var(--oliwka)}
