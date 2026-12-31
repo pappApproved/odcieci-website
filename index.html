@@ -45,15 +45,14 @@
 <div id="gra" hidden>
   <main>
     <section id="panel" class="mg" aria-label="Co widać po lewej stronie">
-      <div class="tytul"><div class="rzad"><button type="button" id="pTest">Test</button><div class="rzad" id="kategorie"></div></div>
-        <label id="nazwaBox">Nazwa testu<input id="nazwa" maxlength="80" placeholder="Test" autocomplete="off"></label></div>
-      <div id="scenyBox" hidden>
-        <div class="rzad" id="sceny"></div>
-        <button type="button" id="plikB">Wczytaj listę scen z pliku</button><input type="file" id="plik" accept=".json" hidden>
-      </div>
+      <div><span class="et" id="eP">Przygoda</span><div class="rzad" id="kategorie" role="group" aria-labelledby="eP"></div></div>
+      <div><span class="et" id="eS">Scena</span><div class="rzad" id="sceny" role="group" aria-labelledby="eS"></div></div>
+      <div class="rzad"><button type="button" id="nastepna">Następna scena</button><label class="ptak" id="skonczonaBox"><input type="checkbox" id="skonczona">Skończona</label><button type="button" id="pTest">Test</button><label id="nazwaBox">Nazwa testu<input id="nazwa" maxlength="80" placeholder="Test" autocomplete="off"></label></div>
+      <button type="button" id="plikB">Wczytaj listę scen z pliku</button><input type="file" id="plik" accept=".json" hidden>
     </section>
     <section id="scena" hidden>
       <span id="scenaTyp" class="et mg"></span>
+      <div id="poprzednia"></div>
       <h2 id="scenaT" aria-live="polite"></h2>
       <p id="scenaO"></p>
       <b id="scenaP"></b>

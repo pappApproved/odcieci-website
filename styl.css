@@ -17,13 +17,13 @@ h2{margin:0;font-size:26px;line-height:1.1}h3{margin:0;font-size:19px}p{margin:0
 #gra{flex:1;display:flex;flex-wrap:wrap}
 main{flex:999 1 600px;background:var(--oliwka);color:var(--krem);padding:24px}main,#test{display:flex;flex-direction:column;gap:20px}main h2{overflow-wrap:anywhere}
 #panel{display:grid;gap:12px;margin:-24px -24px 0;padding:14px 24px;background:#3b4429;border-bottom:1px solid #7d8560}#nazwaBox{flex:1 1 240px;max-width:460px;display:flex;align-items:center;gap:10px;white-space:nowrap}#nazwaBox input{border-color:var(--linia)}
-#scenyBox{display:grid;gap:12px;justify-items:start}#kategorie [aria-expanded=true]:not([aria-pressed=true]){background:var(--oliwka)}#kategorie button::after{content:" ▾"}#kategorie [aria-expanded=true]::after{content:" ▴"}
+#panel .et{margin:0 0 4px}#poprzednia .dodano{margin:0;padding:12px 14px;border:0;border-radius:10px;background:var(--krem);color:var(--ink)}#poprzednia:empty{display:none}
 #scena{display:grid;gap:16px}#scenaTyp{margin:0;opacity:.8}#scenaO{white-space:pre-line;max-width:70ch}#scenaP{font-size:18px}#scena :is(p,b):empty{display:none}
 #opcje,.opcjeG{display:grid;gap:10px}.opcjeG{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}#opcje h3{margin-top:6px}
 .opcja{border:2px solid var(--linia);border-radius:10px;display:flex;flex-direction:column}.opcja>button{flex:1;border:0;border-radius:8px;padding:14px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;white-space:pre-line}.opcja>button b{font-size:18px}.opcja>button:disabled{opacity:1}
 .opcja.on{background:var(--krem);color:var(--ink);border-color:var(--krem)}.opcja.on>button[aria-pressed=true]{background:none}.opcja.szara{opacity:.4}.dodano{margin:0 14px 14px;padding-top:10px;border-top:1px solid;display:grid;gap:2px}
 .dobierz{border:0;margin:0;padding:0 14px 12px}.dobierz legend{padding:0;font-weight:700}#potwierdz{background:var(--zolty);border-color:var(--zolty);color:var(--ink)}#wyborT{align-self:center;font-weight:700}
-#sceny:empty{display:none}#plikB{min-height:0;padding:0;border:0;font-weight:400;text-decoration:underline}
+#panel div:has(>:is(#sceny,#kategorie):empty){display:none}#plikB{justify-self:start;min-height:0;padding:0;border:0;font-weight:400;text-decoration:underline}
 aside{flex:1 1 340px;background:var(--jasny);padding:24px;display:flex;flex-direction:column;gap:22px}
 button{min-height:44px;padding:8px 14px;border:2px solid var(--linia);border-radius:8px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
 aside button,#kto button{border-color:var(--oliwka)}
