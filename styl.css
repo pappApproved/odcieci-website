@@ -22,6 +22,9 @@ button:disabled{opacity:.45;cursor:default}
 .grupy{display:flex;flex-wrap:wrap;gap:16px 28px}.et{display:block;font-size:15px;margin-bottom:6px}
 .rzad{display:flex;flex-wrap:wrap;gap:6px}.akcje{gap:10px;align-items:flex-start}
 .pary{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:6px;justify-content:start}
+[data-podp]{position:relative}[data-podp]::after{content:attr(data-podp);display:none;position:absolute;z-index:2;left:0;bottom:calc(100% + 6px);width:max-content;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--krem);color:var(--ink);font-weight:400;box-shadow:0 6px 16px #0006;pointer-events:none}
+[data-podp]:hover::after,[data-podp]:focus-visible::after{display:block}[data-podp]:disabled{opacity:1;color:#f6efd873;border-color:#d8cfa973}
+@media(hover:none){[data-podp]::after{display:block;position:static;width:auto;padding:0;border:0;background:none;color:inherit;box-shadow:none;font-size:13px;line-height:1.25}}
 .kw{width:44px;padding:0;font-size:22px;flex:none}
 #wlasnaLista{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 28px}
 #wlasnaLista div{display:flex;align-items:center;gap:8px}#wlasnaLista span{flex:1}#wlasnaLista b{width:28px;text-align:center}
@@ -72,10 +75,11 @@ dialog{max-width:min(440px,calc(100vw - 32px));padding:24px;border:3px solid var
 #uchwyt{display:none}
 @media(min-width:940px){
 #gra{flex-wrap:nowrap}main{flex:1 1 0}
-aside{position:relative;flex:0 0 clamp(300px,var(--szer,340px),100% - 480px)}
+aside{position:relative;flex:0 0 clamp(300px,var(--szer,340px),100% - 560px)}
 #uchwyt{display:block;position:absolute;left:-8px;top:0;bottom:0;width:16px;cursor:col-resize;touch-action:none}
 #uchwyt::before{content:"";position:absolute;left:5px;top:min(50%,45vh);width:6px;height:56px;margin-top:-28px;border-radius:3px;background:#8b9188}
 #uchwyt:hover::before,#uchwyt:focus-visible::before,#uchwyt.ciagnie::before{background:var(--rdza)}
 }
 @media(prefers-reduced-motion:reduce){#karta.nowa{animation:none}#ps{transition:none}}
-@media(max-width:420px){.pary button{padding:8px}header,main,aside{padding-left:16px;padding-right:16px}}
+@media(max-width:420px){.pary{gap:4px}.pary button{padding:6px 3px;font-size:14px}header,main,aside{padding-left:16px;padding-right:16px}}
+@media(max-width:379px){.pary{grid-auto-flow:row;grid-template:none/1fr 1fr}}

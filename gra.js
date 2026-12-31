@@ -5,8 +5,8 @@
 export const KARTY = {
   ws: { nazwa: "Wyjątkowy Sukces", opis: "Liczy się za 2 Sukcesy", s: 2, f: 0, xs: 0, xf: 0 },
   s: { nazwa: "Sukces", opis: "Udało się", s: 1, f: 0, xs: 0, xf: 0 },
-  ks: { nazwa: "Kosztowny Sukces", opis: "Udało się, ale coś tracisz", s: 1, f: 0, xs: 0, xf: 2 },
-  pk: { nazwa: "Porażka z korzyścią", opis: "Nie udało się, ale coś zyskujesz", s: 0, f: 1, xs: 2, xf: 0 },
+  ks: { nazwa: "Kosztowny Sukces", opis: "Udało się, ale coś tracisz", s: 1, f: 0, xs: 0, xf: 4 },
+  pk: { nazwa: "Porażka z korzyścią", opis: "Nie udało się, ale coś zyskujesz", s: 0, f: 1, xs: 4, xf: 0 },
   p: { nazwa: "Porażka", opis: "Nie udało się", s: 0, f: 1, xs: 0, xf: 0 },
   wp: { nazwa: "Wyjątkowa Porażka", opis: "Liczy się za 2 Porażki", s: 0, f: 2, xs: 0, xf: 0 }
 };
@@ -48,18 +48,20 @@ export function talia(g) {
   const { ms, mf, conv } = g.wlasny ? czysty : g;
   d.s += Math.max(0, ms) + g.xs;
   d.p += Math.max(0, mf) + g.xf;
-  for (let i = ms; i < 0 && mniejSukcesow(d); i++) d[zwyklySukces(d)]--;
-  for (let i = mf; i < 0 && mniejPorazek(d); i++) d[zwyklaPorazka(d)]--;
   for (let i = 0; i < conv && mniejPorazek(d); i++) { d[zwyklaPorazka(d)]--; d.s++; }
   for (let i = conv; i < 0 && mniejSukcesow(d); i++) { d[zwyklySukces(d)]--; d.p++; }
+  for (let i = ms; i < 0 && mniejSukcesow(d); i++) d[zwyklySukces(d)]--;
+  for (let i = mf; i < 0 && mniejPorazek(d); i++) d[zwyklaPorazka(d)]--;
   for (const k of g.bok) d[k] = Math.max(0, d[k] - 1);
   return d;
 }
 // Najpierw ubywają zwykłe karty, potem kosztowne i z korzyścią, nigdy wyjątkowe. Zawsze zostaje min. 1 porażka.
 const zwyklySukces = (d) => d.s > 0 ? "s" : "ks";
 const zwyklaPorazka = (d) => d.p > 0 ? "p" : "pk";
-const mniejSukcesow = (d) => d.s + d.ks > 0;
-const mniejPorazek = (d) => d.p + d.pk > 0 && d.p + d.pk + d.wp > 1;
+const wolneSukcesy = (d) => d.s + d.ks;
+const wolnePorazki = (d) => Math.min(d.p + d.pk, d.p + d.pk + d.wp - 1);
+const mniejSukcesow = (d) => wolneSukcesy(d) > 0;
+const mniejPorazek = (d) => wolnePorazki(d) > 0;
 
 // Stan, z którego ciągnie się po użyciu karmy: licznik sprzed karty, a karta odłożona na bok.
 const doPonowienia = (g) => ({ ...g, ...g.przed, bok: [...g.bok, g.karta] });
@@ -103,6 +105,7 @@ function wyciagnij(g, kto) {
 
 // Każdy ruch dostaje stan i zwraca nowy albo undefined, gdy ruch jest niedozwolony.
 const zakres = (n, a, b) => Math.min(b, Math.max(a, n));
+const zmien = (g, pole, o, wolne) => { const n = Math.min(Math.abs(o), wolne); return n > 0 ? { ...g, [pole]: g[pole] + Math.sign(o) * n } : undefined; };
 export const RUCHY = {
   tryb: (g, wlasny) => g.wlasny === wlasny ? undefined : { ...g, wlasny, wlasna: g.wlasna || podstawa(g.trud, g.zloz) },
   trudnosc: (g, n) => ({ ...g, trud: n }),
@@ -115,9 +118,10 @@ export const RUCHY = {
     return { ...g, [k]: zakres(g[k] + o, 0, max), przed: g.przed && { ...g.przed, [k]: zakres(g.przed[k] + o, 0, max) } };
   },
   cel: (g, o) => ({ ...g, cel: zakres(g.cel + o, 2, 12) }),
-  porazki: (g, o) => o > 0 || opis(g).mniejPorazek ? { ...g, mf: g.mf + o } : undefined,
-  sukcesy: (g, o) => o > 0 || opis(g).mniejSukcesow ? { ...g, ms: g.ms + o } : undefined,
-  zamien: (g, o) => opis(g)[o > 0 ? "mniejPorazek" : "mniejSukcesow"] ? { ...g, conv: g.conv + o } : undefined,
+  // gdy w talii brakuje kart, przycisk zabiera albo zamienia tyle, ile się da
+  sukcesy: (g, o) => zmien(g, "ms", o, o > 0 ? o : wolneSukcesy(talia(g))),
+  porazki: (g, o) => zmien(g, "mf", o, o > 0 ? o : wolnePorazki(talia(g))),
+  umiejetnosc: (g, o) => zmien(g, "conv", o, (o > 0 ? wolnePorazki : wolneSukcesy)(talia(g))),
   // „nr” to numer ostatniej karty, którą widział klikający: dwa kliknięcia naraz nie wyciągną dwóch kart
   ciagnij: (g, nr, kto) => g.nr === nr && opis(g).moznaCiagnac ? wyciagnij({ ...g, bok: [] }, kto) : undefined,
   ponow: (g, nr, kto) => g.nr === nr && opis(g).moznaKarma

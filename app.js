@@ -170,7 +170,7 @@ function rysuj() {
   $("karma").textContent = g.karma;
 
   for (const b of document.querySelectorAll("[data-r]")) b.disabled = !online;
-  for (const [s, ok] of [["[data-r=porazki][data-o='-2'],[data-r=zamien][data-o='1']", o.mniejPorazek], ["[data-r=sukcesy][data-o='-2'],[data-r=zamien][data-o='-1']", o.mniejSukcesow]])
+  for (const [s, ok] of [["[data-r=porazki][data-o^='-'],[data-r=umiejetnosc][data-o='2']", o.mniejPorazek], ["[data-r=sukcesy][data-o^='-'],[data-r=umiejetnosc][data-o='-2']", o.mniejSukcesow]])
     for (const b of document.querySelectorAll(s)) b.disabled ||= !ok;
   for (const b of document.querySelectorAll("[data-r=licz]")) b.disabled ||= +b.dataset.o < 0 ? g[b.dataset.k] <= 0 : g[b.dataset.k] >= (b.dataset.k === "s" ? g.cel : 3);
   $("edytuj").disabled = $("wczytaj").disabled = !online;
