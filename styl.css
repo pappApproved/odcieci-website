@@ -59,6 +59,7 @@ summary{cursor:pointer;min-height:44px;font-size:19px;font-weight:700}details p{
 input,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--oliwka);border-radius:8px;background:#fffaf0;color:var(--ink);font:inherit}
 textarea{min-height:140px;display:block}label{display:block;font-weight:600}
 .poz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+dialog{max-width:min(440px,calc(100vw - 32px));padding:24px;border:3px solid var(--oliwka);border-radius:14px;background:var(--jasny);color:var(--ink)}dialog::backdrop{background:#1f271dcc}dialog p{margin:12px 0}dialog button{border-color:var(--oliwka)}
 .zapisz{background:var(--oliwka);color:var(--krem)}
 #uchwyt{display:none}
 @media(min-width:940px){

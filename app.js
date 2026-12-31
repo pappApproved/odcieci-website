@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, push, onDisconnect } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { getDatabase, connectDatabaseEmulator, ref, onValue, runTransaction, set, update, push, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 import { KARTY, RODZAJE, TRUDNOSC, ZLOZONOSC, RUCHY, uzupelnij, opis, sukces, odmiana } from "./gra.js";
 
 // Te dane są publiczne z założenia. Dostępu pilnują reguły bazy i tajny klucz stołu z linku.
@@ -29,7 +29,7 @@ const info = (t) => { $("info").textContent = t; $("info").hidden = !t; };
 const zLinku = location.hash.slice(1);
 const klucz = /^[A-Za-z0-9_-]{20,}$/.test(zLinku) ? zLinku : pamiec.get("odcieci-stol");
 let ja = pamiec.get("odcieci-kto");
-let gra = null, karta = null, online = false, ostatni = null, edycja = null;
+let gra = null, karta = null, kopia = null, online = false, ostatni = null, edycja = null;
 
 addEventListener("hashchange", () => location.reload());
 if (klucz) { pamiec.set("odcieci-stol", klucz); start(); } else info("Otwórz stronę z pełnego linku do gry. Ten link nie ma klucza stołu.");
@@ -45,6 +45,7 @@ function start() {
   budujPrzyciski();
   onValue(stol("gra"), (s) => { gra = uzupelnij(s.val()); rysuj(); }, blad);
   onValue(stol("karta"), (s) => { karta = s.val() || KARTA_START; rysujKarte(); rysuj(); }, blad);
+  onValue(query(stol("kopie"), limitToLast(1)), (s) => { kopia = null; s.forEach((k) => { kopia = k.val(); }); rysujKarte(); }, blad);
   onValue(stol("obecni"), (s) => {
     const o = s.val() || {};
     $("obecni").replaceChildren(...["Mike", "Fobis"].map((k) => el("span", { className: o[k] ? "" : "nie", textContent: k + (o[k] ? " połączony" : " niepołączony") })));
@@ -72,8 +73,25 @@ function start() {
     e.preventDefault();
     const nowa = { ...edycja };
     for (const [id] of DZIALY) nowa[id] = (nowa[id] || []).filter((w) => w.a.trim());
-    set(stol("karta"), nowa).then(() => { edycja = null; rysujKarte(); }).catch(blad);
+    const koniec = () => { edycja = null; rysujKarte(); };
+    if (JSON.stringify(porzadek(nowa)) === JSON.stringify(porzadek(karta))) koniec();
+    else podmien(nowa).then(koniec).catch(blad);
   });
+
+  // Zmiana karty i kopia poprzedniej wersji (z karmą, bez talii) zapisują się razem albo wcale.
+  const podmien = (nowa, karma) => update(ref(db, `stoly/${klucz}`), {
+    karta: porzadek(nowa),
+    ["kopie/" + push(stol("kopie")).key]: { data: new Date().toLocaleString("sv-SE"), utworzono: serverTimestamp(), kto: ja, karma: gra.karma, karta: porzadek(karta) },
+    ...(karma === undefined ? {} : { "gra/karma": karma })
+  });
+  let wybrana = null;
+  $("wczytaj").onclick = () => {
+    wybrana = kopia;
+    $("pytO").textContent = `Kopia z ${new Date(kopia.utworzono).toLocaleString("pl-PL", { dateStyle: "long", timeStyle: "short" })}, punkty karmy: ${kopia.karma}.`;
+    $("pytanie").returnValue = "";
+    $("pytanie").showModal();
+  };
+  $("pytanie").onclose = () => { if ($("pytanie").returnValue === "tak") podmien(wybrana.karta, wybrana.karma).catch(blad); };
 }
 
 // Szerokość karty postaci: osobna na każdym urządzeniu, nie idzie do bazy.
@@ -92,6 +110,13 @@ function start() {
   u.onpointerup = u.onpointercancel = () => { if (start) szer(Math.round(teraz())); start = null; u.classList.remove("ciagnie"); };
   u.ondblclick = () => szer(0);
   u.onkeydown = (e) => { const o = { ArrowLeft: 20, ArrowRight: -20 }[e.key]; if (o) { e.preventDefault(); szer(Math.round(teraz() + o)); szer(Math.round(teraz())); } };
+}
+
+// Stała kolejność pól: do porównania i zapisu.
+function porzadek(k) {
+  const w = { imie: k.imie || "", dane: k.dane || "", historia: k.historia || "" };
+  for (const [id] of DZIALY) w[id] = (k[id] || []).map(({ a, b }) => ({ a, b: b || "" }));
+  return w;
 }
 
 function budujPrzyciski() {
@@ -145,13 +170,16 @@ function rysuj() {
   for (const [s, ok] of [["[data-r=porazki][data-o='-2'],[data-r=zamien][data-o='1']", o.mniejPorazek], ["[data-r=sukcesy][data-o='-2'],[data-r=zamien][data-o='-1']", o.mniejSukcesow]])
     for (const b of document.querySelectorAll(s)) b.disabled ||= !ok;
   for (const b of document.querySelectorAll("[data-r=licz]")) b.disabled ||= +b.dataset.o < 0 ? g[b.dataset.k] <= 0 : g[b.dataset.k] >= (b.dataset.k === "s" ? g.cel : 3);
+  $("edytuj").disabled = $("wczytaj").disabled = !online;
   $("ciagnij").disabled = !online || !o.moznaCiagnac;
   $("ponow").hidden = !o.moznaKarma; $("ponow").disabled = !online;
 }
 
 function rysujKarte() {
+  if (!karta) return;
+  $("wczytaj").hidden = !kopia;
   $("imie").textContent = karta.imie; $("dane").textContent = karta.dane;
-  $("arkusz").hidden = $("edytuj").hidden = !!edycja;
+  $("arkusz").hidden = $("kartaAkcje").hidden = !!edycja;
   $("edycja").hidden = !edycja;
   const otwarta = $("arkusz").querySelector("details")?.open;
   $("arkusz").replaceChildren(...DZIALY.map(([id, tytul]) => el("div", {}, el("h3", { textContent: tytul }),

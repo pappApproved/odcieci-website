@@ -68,13 +68,19 @@
   </main>
   <aside id="pasekKarty">
     <div id="uchwyt" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Szerokość karty postaci" aria-controls="pasekKarty" title="Przeciągnij, żeby zmienić szerokość. Dwuklik przywraca."></div>
-    <div class="glowa"><h2>Karta postaci</h2><button type="button" id="edytuj">Edytuj</button></div>
+    <div class="glowa"><h2>Karta postaci</h2><div class="rzad" id="kartaAkcje"><button type="button" id="edytuj">Edytuj</button><button type="button" id="wczytaj" hidden>Wczytaj ostatnią kartę</button></div></div>
     <div class="blaszka"><b id="imie"></b><span id="dane"></span></div>
     <div class="glowa"><h3>Punkty karmy</h3><div class="lic"><button type="button" class="kw" data-r="karma" data-o="-1" aria-label="Odejmij punkt karmy">−</button><b id="karma"></b><button type="button" class="kw" data-r="karma" data-o="1" aria-label="Dodaj punkt karmy">+</button></div></div>
     <div id="arkusz"></div>
     <form id="edycja" hidden></form>
   </aside>
 </div>
+<dialog id="pytanie" aria-labelledby="pytT">
+  <h2 id="pytT">Wczytać ostatnią kartę?</h2>
+  <p id="pytO"></p>
+  <p>Zastąpi ona obecną kartę. Obecna trafi do kopii.</p>
+  <form method="dialog" class="rzad"><button value="tak" class="zapisz">Wczytaj</button><button value="nie">Anuluj</button></form>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
