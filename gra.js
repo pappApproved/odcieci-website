@@ -17,8 +17,10 @@ export const MAX_KART = 40; // najwięcej kart jednego rodzaju w teście niestan
 
 export const sukces = (k) => k === "ws" || k === "s" || k === "ks";
 
-const czysty = { ms: 0, mf: 0, conv: 0, s: 0, f: 0, xs: 0, xf: 0, karta: null, przed: null, bok: [], log: [] };
-export const START = { trud: 1, zloz: 0, wlasny: false, wiele: false, cel: 2, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
+// celF to liczba Porażek do przegranej: każdy nowy test zaczyna od trzech
+const czysty = { celF: 3, ms: 0, mf: 0, conv: 0, s: 0, f: 0, xs: 0, xf: 0, karta: null, przed: null, bok: [], log: [] };
+// tajny, tajneS i tajneF ukrywają przed Fobisem talię i oba limity; nowy test ich nie zmienia, żeby nic się nie odkryło
+export const START = { trud: 1, zloz: 0, wlasny: false, wiele: false, cel: 2, tajny: false, tajneS: false, tajneF: false, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
 
 // Baza usuwa puste listy i wartości null, więc przy odczycie je uzupełniamy.
 export function uzupelnij(g) {
@@ -75,7 +77,7 @@ export function szansaKarma(g) {
 export function opis(g) {
   const d = talia(g);
   const sukcesy = d.ws + d.s + d.ks, porazki = d.pk + d.p + d.wp, razem = sukcesy + porazki;
-  const wygrana = g.wiele && g.s >= g.cel, przegrana = g.wiele && g.f >= 3;
+  const wygrana = g.wiele && g.s >= g.cel, przegrana = g.wiele && g.f >= g.celF;
   const koniec = wygrana || przegrana || (!g.wiele && !!g.karta);
   return {
     d, sukcesy, porazki, razem, wygrana, przegrana, koniec,
@@ -114,10 +116,12 @@ export const RUCHY = {
   wlasna: (g, k, o) => ({ ...g, wlasna: { ...g.wlasna, [k]: zakres((g.wlasna?.[k] || 0) + o, 0, MAX_KART) } }),
   // ręczna poprawka licznika; „przed” też się zmienia, żeby ponowienie za karmę jej nie cofnęło
   licz: (g, k, o) => {
-    const max = Math.max(g[k], k === "s" ? g.cel : 3);
+    const max = Math.max(g[k], k === "s" ? g.cel : g.celF);
     return { ...g, [k]: zakres(g[k] + o, 0, max), przed: g.przed && { ...g.przed, [k]: zakres(g.przed[k] + o, 0, max) } };
   },
   cel: (g, o) => ({ ...g, cel: zakres(g.cel + o, 2, 12) }),
+  celF: (g, o) => ({ ...g, celF: zakres(g.celF + o, 1, 12) }),
+  ukryj: (g, k, tak) => ["tajny", "tajneS", "tajneF"].includes(k) ? { ...g, [k]: tak } : undefined,
   // gdy w talii brakuje kart, przycisk zabiera albo zamienia tyle, ile się da
   sukcesy: (g, o) => zmien(g, "ms", o, o > 0 ? o : wolneSukcesy(talia(g))),
   porazki: (g, o) => zmien(g, "mf", o, o > 0 ? o : wolnePorazki(talia(g))),

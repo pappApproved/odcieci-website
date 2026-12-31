@@ -55,7 +55,8 @@ button:disabled{opacity:.45;cursor:default}
 #karta strong,#karta span{display:block}#karta strong{font-size:24px;line-height:1.08;margin-bottom:8px}#karta span{font-size:15px;line-height:1.3}
 .obok{flex:1 1 240px;display:flex;flex-direction:column;gap:14px}
 #licznik{display:grid;gap:10px}.lic{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#licznik .lic>b:first-child{width:84px}#cel{min-width:20px;text-align:center}
+#licznik .lic>b:first-child{width:84px}.cel>span{width:166px}.ptak{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;cursor:pointer}.ptak input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--zolty);cursor:inherit}
+#cel,#celF{min-width:20px;text-align:center}
 .kolka,.kwadraty{display:flex;flex-wrap:wrap;gap:8px}.kolka i,.kwadraty i{width:24px;height:24px;border:3px solid var(--blacha);border-radius:50%}.kolka .on{background:var(--blacha)}
 .kwadraty i{border-color:#ffb596;border-radius:5px}.kwadraty .on{background:#c9461c}
 #status{font-weight:700;font-size:18px}

@@ -105,6 +105,10 @@ function start() {
     const { r, k, o, v } = b.dataset;
     ruch(r, ...(k ? [k] : []), ...(o ? [+o] : []), ...(v ? [JSON.parse(v)] : []));
   });
+  document.addEventListener("change", (e) => {
+    const { u } = e.target.dataset;
+    if (u) ruch("ukryj", u, e.target.checked).then(rysuj);
+  });
   $("ciagnij").onclick = () => ruch("ciagnij", gra.nr, ja);
   $("ponow").onclick = () => ruch("ponow", gra.nr, ja);
   $("edytuj").onclick = () => { edycja = structuredClone(karta); rysujEdycje(); rysujKarte(); };
@@ -215,7 +219,8 @@ function budujPrzyciski() {
 function rysuj() {
   const gotowe = gra && karta;
   document.body.classList.toggle("gosc", !ja);
-  document.body.classList.toggle("fobis", ja === "Fobis");
+  const fobis = ja === "Fobis";
+  document.body.classList.toggle("fobis", fobis);
   $("kto").hidden = !!ja || !gotowe || sprawdzam;
   $("gra").hidden = !ja || !gotowe;
   if (gotowe) info(online ? "" : "Brak połączenia. Czekam na powrót internetu…");
@@ -246,18 +251,22 @@ function rysuj() {
 
   $("licznik").hidden = !g.wiele;
   const pola = (id, n, ile) => $(id).replaceChildren(...Array.from({ length: n }, (_, i) => el("i", { className: i < ile ? "on" : "" })));
-  pola("ls", g.cel, g.s); pola("lf", 3, g.f);
-  $("lsT").textContent = `${g.s} z ${g.cel}`; $("lfT").textContent = `${g.f} z 3`; $("cel").textContent = g.cel;
+  // Przy tajnym limicie Fobis widzi tylko to, co już zdobyte.
+  const limit = (l, t, n, max, ukryty) => { pola(l, ukryty ? n : max, n); $(t).textContent = ukryty ? n : `${n} z ${max}`; };
+  limit("ls", "lsT", g.s, g.cel, fobis && g.tajneS); limit("lf", "lfT", g.f, g.celF, fobis && g.tajneF);
+  $("cel").textContent = g.cel; $("celF").textContent = g.celF;
   $("status").textContent = (e ? `Ciągnie ${g.kto}. ` : "") + (o.wygrana ? "Wygrana!" : o.przegrana ? "Przegrana. O skutkach decyduje mistrz gry." : o.koniec ? "Test zakończony." : e ? "Kolejna scena: ciągnij następną kartę." : "Talia gotowa.");
   $("logT").textContent = g.log.map((x) => KARTY[x].nazwa).join(", ") || "jeszcze żadnej";
   $("karma").textContent = g.karma;
 
   for (const b of document.querySelectorAll("[data-r]")) b.disabled = !online;
+  for (const b of document.querySelectorAll("[data-u]")) { b.checked = g[b.dataset.u]; b.disabled = !online; }
   for (const [s, ok] of [["[data-r=porazki][data-o^='-'],[data-r=umiejetnosc][data-o='2']", o.mniejPorazek], ["[data-r=sukcesy][data-o^='-'],[data-r=umiejetnosc][data-o='-2']", o.mniejSukcesow]])
     for (const b of document.querySelectorAll(s)) b.disabled ||= !ok;
-  for (const b of document.querySelectorAll("[data-r=licz]")) b.disabled ||= +b.dataset.o < 0 ? g[b.dataset.k] <= 0 : g[b.dataset.k] >= (b.dataset.k === "s" ? g.cel : 3);
+  for (const b of document.querySelectorAll("[data-r=licz]")) b.disabled ||= +b.dataset.o < 0 ? g[b.dataset.k] <= 0 : g[b.dataset.k] >= (b.dataset.k === "s" ? g.cel : g.celF);
   $("edytuj").disabled = $("wczytaj").disabled = !online;
   $("ciagnij").disabled = !online || !o.moznaCiagnac;
+  $("taliaBox").hidden = $("ponowT").hidden = fobis && g.tajny;
   $("ponowBox").hidden = !o.moznaKarma;
   if (o.moznaKarma) { const k = szansaKarma(g); $("ponowT").textContent = `Szansa na Sukces: ${k.szansa}% (${k.sukcesy} z ${k.razem} ${odmiana(k.razem, "karty", "kart", "kart")})`; }
   $("ponow").disabled = !online;
