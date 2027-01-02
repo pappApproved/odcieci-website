@@ -35,7 +35,7 @@ const klucz = /^[A-Za-z0-9_-]{20,}$/.test(zLinku) ? zLinku : pamiec.get("odcieci
 const sesja = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* tryb prywatny */ } } };
 let ja = sesja.get("odcieci-kto") === "Fobis" ? "Fobis" : null;
 let sprawdzam = false, sceny = [], przygoda = null, moja = sesja.get("odcieci-scena"); // przygoda i scena wybrane w panelu Popcoka
-let widziana = null, poprzednia = null; // ostatnia i poprzednia scena na ekranie Fobisa
+let widziana = null; // ostatnia scena na ekranie Fobisa
 let zaznaczone = {}, ostatniaScena = null; // opcja zaznaczona na tym urządzeniu, jeszcze niepotwierdzona
 let gra = null, karta = null, kopia = null, online = false, ostatni = null, edycja = null;
 
@@ -60,7 +60,7 @@ function start() {
 
   const ruch = (nazwa, ...a) => runTransaction(stol("gra"), (g) => RUCHY[nazwa](uzupelnij(g), ...a), { applyLocally: false }).catch(blad);
 
-  // Tylko Popcok ma listę scen, więc to jego strona podaje Fobisowi następną, gdy bieżąca się skończy.
+  // Tylko Popcok ma listę scen, więc to jego strona podaje Fobisowi następną, gdy Popcok zakończy bieżącą.
   const podaj = () => {
     if (ja !== "Popcok" || !gra?.scena || !karta || !sceny.length) return;
     if (!moja) { moja = gra.scena.id; rysujSceny(); rysuj(); }
@@ -165,7 +165,7 @@ function start() {
     if (doDobrania(karta, s)) zmienKarte((k) => dobierzUmiejetnosci(k, s, z.dobrane));
     else { zaznaczone = { ...z, dobrane: [] }; zmienKarte((k) => potwierdzWybor(k, s, z.opcja)); }
   };
-  $("cofnij").onclick = () => { const { id } = widok(); zmienKarte((k) => cofnijWybor(k, id)); };
+  $("cofnij").onclick = () => { const { id } = widok(); zmienKarte((k) => cofnijWybor(k, id)); if (gra.skonczone[id]) ruch("skoncz", id, false); };
   $("nazwa").onchange = () => ruch("nazwa", $("nazwa").value).then(rysuj);
   $("nazwa").onkeydown = (e) => { if (e.key === "Enter") $("nazwa").blur(); };
   $("ciagnij").onclick = () => ruch("ciagnij", gra.nr, ja);
@@ -296,10 +296,9 @@ const TYPY = { opisowa: "Scena opisowa", wybor: "Scena z wyborem", test: "Scena 
 function rysujScene() {
   const s = widok();
   if (!s || !karta) return;
-  if (ja === "Fobis" && widziana?.id !== s.id) { poprzednia = widziana; widziana = s; if (poprzednia) requestAnimationFrame(() => $("scena").scrollIntoView()); }
-  const pw = ja === "Fobis" && poprzednia && karta.wybory?.[poprzednia.id];
+  if (ja === "Fobis" && widziana?.id !== s.id) { if (widziana) requestAnimationFrame(() => $("scena").scrollIntoView()); widziana = s; }
   if (zaznaczone.id !== s.id) zaznaczone = { id: s.id, opcja: null, dobrane: [] };
-  const w = karta.wybory?.[s.id], stan = JSON.stringify([s, w, pw, zaznaczone, online, ja]);
+  const w = karta.wybory?.[s.id], stan = JSON.stringify([s, w, zaznaczone, online, ja]);
   if (stan === ostatniaScena) return; // bez zmian: nie ruszamy przycisków, żeby nie gubić miejsca na klawiaturze
   ostatniaScena = stan;
   const wybrana = w ? w.opcja : zaznaczone.opcja, d = doDobrania(karta, s), dobrane = d ? zaznaczone.dobrane.filter((n) => d.z.includes(n)) : [];
@@ -315,9 +314,8 @@ function rysujScene() {
   }))] : []));
   const opcje = s.typ === "wybor" ? s.opcje || [] : [], aktywne = document.activeElement, fokus = $("opcje").contains(aktywne) && (aktywne.value || aktywne.dataset.o);
   // Co wybór dopisał na kartę: widać to dopiero po potwierdzeniu.
-  const dodano = (w, skad = "") => el("div", { className: "dodano" }, el("b", { textContent: "Dodano na kartę postaci" + skad }),
+  const dodano = (w) => el("div", { className: "dodano" }, el("b", { textContent: "Dodano na kartę postaci" }),
     ...[["Umiejętności", w.nazwy || w.um], ["Zdolności", w.zd], ["Cechy", w.ce], ["Historia", w.historia && ["nowy akapit"]]].filter(([, l]) => l?.length).map(([t, l]) => el("span", { textContent: `${t}: ${l.join(", ").toLowerCase()}` })));
-  $("poprzednia").replaceChildren(...(pw ? [dodano(pw, `: ${poprzednia.tytul}`)] : []));
   const kafel = (o) => {
     const on = o.id === wybrana;
     const b = el("button", { type: "button", disabled: !!w || !online, ariaPressed: String(on) }, el("b", { textContent: o.tytul }), el("span", { textContent: o.opis }));
@@ -354,7 +352,7 @@ function rysuj() {
     b.ariaPressed = String(b.dataset.p === przygoda);
   }
   $("nastepna").hidden = !sceny.length; $("nastepna").disabled = !online || !nastepna();
-  $("skonczonaBox").hidden = !sc || sc.typ === "wybor"; $("skonczona").checked = !!sc && skonczona(g, karta, sc); $("skonczona").disabled = !online;
+  $("skonczonaBox").hidden = !sc; $("skonczona").checked = !!sc && skonczona(g, karta, sc); $("skonczona").disabled = !online;
   $("plikB").disabled = !online;
   $("nazwaBox").hidden = !!g.scena;
   if (document.activeElement !== $("nazwa")) $("nazwa").value = g.nazwa;

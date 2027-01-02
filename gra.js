@@ -21,7 +21,7 @@ export const sukces = (k) => k === "ws" || k === "s" || k === "ks";
 const czysty = { celF: 3, ms: 0, mf: 0, conv: 0, s: 0, f: 0, xs: 0, xf: 0, karta: null, przed: null, bok: [], log: [] };
 // tajny, tajneS i tajneF ukrywają przed Fobisem talię i oba limity; nowy test ich nie zmienia, żeby nic się nie odkryło
 // scena to { id, tytul, typ, opis, … } pierwszej nieskończonej sceny, którą widzi Fobis; null oznacza test
-// skonczone: sceny bez wyboru, które Popcok oznacza jako skończone
+// skonczone: sceny, które Popcok oznacza jako skończone; zapisane false cofa też stary wybór
 export const START = { scena: null, skonczone: {}, nazwa: "", trud: 1, zloz: 0, wlasny: false, wiele: false, cel: 2, tajny: false, tajneS: false, tajneF: false, wlasna: null, karma: 2, nr: 0, kto: "", ...czysty };
 
 // Baza usuwa puste listy i wartości null, więc przy odczycie je uzupełniamy.
@@ -137,7 +137,7 @@ export const RUCHY = {
   test: (g) => g.scena ? { ...g, scena: null } : undefined,
   scena: (g, scena) => ({ ...g, scena }),
   popraw: (g, scena) => g.scena && JSON.stringify(g.scena) !== JSON.stringify(scena) ? { ...g, scena } : undefined,
-  skoncz: (g, id, tak) => ({ ...g, skonczone: { ...g.skonczone, [id]: tak || null } }),
+  skoncz: (g, id, tak) => ({ ...g, skonczone: { ...g.skonczone, [id]: tak } }),
   nazwa: (g, t) => ({ ...g, nazwa: t.trim().slice(0, 80) }),
   nowy: (g) => ({ ...g, ...czysty }),
   karma: (g, o) => ({ ...g, karma: Math.max(0, g.karma + o) })
@@ -211,7 +211,7 @@ export function potwierdzWybor(karta, scena, idOpcji) {
   const o = scena.opcje?.find((x) => x.id === idOpcji);
   if (!o || karta.wybory?.[scena.id]) return undefined;
   const w = dodajDoKarty(karta, { ...o, historia: [scena.historia, o.historia].filter(Boolean), przed: scena.przed });
-  return { ...w.karta, wybory: { ...karta.wybory, [scena.id]: { opcja: o.id, ...w.zapis } } };
+  return { ...w.karta, wybory: { ...karta.wybory, [scena.id]: { opcja: o.id, reczne: true, ...w.zapis } } };
 }
 
 // Niektóre opcje po potwierdzeniu dają jeszcze wybór umiejętności. Zwraca { ile, z }, dopóki nie zostały wybrane.
@@ -225,13 +225,16 @@ export function dlaFobisa({ skrot, testy, wstep, tytulFobis, ...s }) {
   if (s.typ === "wybor" || s.typ === "test") return { ...s, tytul: tytulFobis || s.tytul };
   return { id: s.id, ...(wstep && { opis: wstep }), tytul: tytulFobis || "Rozmowa z Mistrzem Gry", typ: "opisowa" };
 }
-// Scena z wyborem kończy się sama po potwierdzeniu wszystkiego, pozostałe kończy Popcok.
-export const skonczona = (g, karta, s) => s.typ === "wybor" ? !!karta.wybory?.[s.id] && !doDobrania(karta, s) : !!g.skonczone[s.id];
+// Scenę kończy tylko Popcok. Wybory sprzed tej zasady nie mają znaku „reczne” i zostają skończone jak dawniej.
+export const skonczona = (g, karta, s) => {
+  const w = karta.wybory?.[s.id];
+  return g.skonczone[s.id] ?? (s.typ === "wybor" && !!w && !w.reczne && !doDobrania(karta, s));
+};
 export function dobierzUmiejetnosci(karta, scena, dobrane) {
   const z = doDobrania(karta, scena), wziete = z ? z.z.filter((n) => dobrane.includes(n)) : [];
   if (!z || wziete.length !== z.ile) return undefined;
   const w = karta.wybory[scena.id], d = dodajDoKarty(karta, { um: wziete });
-  return { ...d.karta, wybory: { ...karta.wybory, [scena.id]: { ...w, dobrane: wziete, um: [...(w.um || []), ...d.zapis.um], nazwy: [...(w.nazwy || []), ...d.zapis.nazwy] } } };
+  return { ...d.karta, wybory: { ...karta.wybory, [scena.id]: { ...w, reczne: true, dobrane: wziete, um: [...(w.um || []), ...d.zapis.um], nazwy: [...(w.nazwy || []), ...d.zapis.nazwy] } } };
 }
 
 export function cofnijWybor(karta, idSceny) {
